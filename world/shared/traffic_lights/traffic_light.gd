@@ -35,8 +35,8 @@ func set_state(value: State) -> void:
 
 func _build() -> void:
 	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.55, 0.57, 0.58)
-	metal.metallic = 0.6
+	metal.albedo_color = Color(0.06, 0.06, 0.07)
+	metal.metallic = 0.3
 	metal.roughness = 0.45
 	var pole := CylinderMesh.new()
 	pole.top_radius = 0.06

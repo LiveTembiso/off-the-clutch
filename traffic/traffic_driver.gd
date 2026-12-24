@@ -9,9 +9,11 @@ extends Node
 @export_range(10.0, 120.0, 1.0) var cruise_kmh: float = 50.0
 @export_range(3.0, 20.0, 0.5) var look_ahead_m: float = 7.0
 @export_range(0.5, 5.0, 0.1) var comfort_decel_ms2: float = 2.6
+@export_range(0.1, 2.0, 0.05) var brake_gain: float = 0.7
 @export_range(2.0, 10.0, 0.5) var gap_m: float = 5.0
+@export_range(0.2, 3.0, 0.1) var stop_before_line_m: float = 1.0
 @export_range(10.0, 60.0, 1.0) var sight_m: float = 35.0
-@export_range(0.0, 20.0, 0.5) var stop_short_of_end_m: float = 6.0
+@export_range(0.0, 20.0, 0.5) var stop_short_of_end_m: float = 10.0
 
 ## Set by the street: returns the distance to the next stop line that must be obeyed, or INF.
 var stop_query: Callable = Callable()
@@ -52,7 +54,7 @@ func _physics_process(_delta: float) -> void:
 	free_m = minf(free_m, end_m - nose)
 	if stop_query.is_valid():
 		var to_line: float = stop_query.call(here, against_flow, speed)
-		free_m = minf(free_m, to_line - nose - 0.6)
+		free_m = minf(free_m, to_line - nose - stop_before_line_m)
 	if _sight.is_inside_tree() and _sight.is_colliding():
 		var ahead := _sight.global_position.distance_to(_sight.get_collision_point())
 		free_m = minf(free_m, ahead - gap_m)
@@ -69,4 +71,4 @@ func _physics_process(_delta: float) -> void:
 		_vehicle.brake_input = 0.0
 	else:
 		_vehicle.throttle = 0.0
-		_vehicle.brake_input = clampf(-error * 0.35, 0.0, 1.0)
+		_vehicle.brake_input = clampf(-error * brake_gain, 0.0, 1.0)

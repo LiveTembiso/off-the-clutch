@@ -20,6 +20,11 @@ func _initialize() -> void:
 	var start := route.distance_of(player.global_position)
 	var top_kmh := 0.0
 	var stopped_at_red := false
+	var stopped_over_line := false
+	var first_signal: float = route.signal_distances_m[0]
+	var stop_zone_from_m := first_signal - 25.0
+	# The stop line is 4 m before the crossing; the nose (half the car) must stay behind it.
+	var stop_zone_to_m := first_signal - 4.0 - player.spec.length_m * 0.5
 	var worst_tilt := 0.0
 	var worst_off_lane := 0.0
 	var ticks := int(SECONDS * 60.0)
@@ -36,8 +41,10 @@ func _initialize() -> void:
 				. length()
 			)
 		)
-		if here > 80.0 and here < 102.0 and player.get_speed_kmh() < 0.5:
+		if here > stop_zone_from_m and here < stop_zone_to_m and player.get_speed_kmh() < 0.5:
 			stopped_at_red = true
+		if here > stop_zone_to_m and here < first_signal and player.get_speed_kmh() < 0.5:
+			stopped_over_line = true
 		if tick % int(REPORT_EVERY_S * 60.0) == 0:
 			print(
 				(
@@ -52,12 +59,17 @@ func _initialize() -> void:
 			% [travelled, top_kmh, worst_tilt, worst_off_lane]
 		)
 	)
-	_expect(travelled > 300.0, "the player's car should cover most of the street, got %.0f m" % travelled)
+	_expect(
+		travelled > 200.0, "the player's car should reach the far end of the street, got %.0f m" % travelled
+	)
 	_expect(
 		top_kmh > 40.0 and top_kmh < route.speed_limit_kmh + 3.0,
 		"top speed %.0f km/h should be near the limit and not over it" % top_kmh
 	)
-	_expect(stopped_at_red, "the car should stop at the red pedestrian signal")
+	_expect(
+		stopped_at_red, "the car should stop at the red pedestrian signal with its nose behind the stop line"
+	)
+	_expect(not stopped_over_line, "the car must not stop past the stop line")
 	_expect(worst_tilt < 8.0, "the car should stay upright, tilted %.1f degrees" % worst_tilt)
 	_expect(worst_off_lane < 1.0, "the car should hold its lane, drifted %.2f m" % worst_off_lane)
 	_expect(

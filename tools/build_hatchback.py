@@ -27,7 +27,7 @@ from mathutils.bvhtree import BVHTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(ROOT, "vehicles", "hatchback")
 TEX = os.path.join(ROOT, "source_assets", "textures")
-PLATE = "CA 482-190"
+PLATE = "OFF CLU WP"
 
 
 def read_spec():
@@ -60,6 +60,15 @@ def plate_image():
     size = cv2.getTextSize(PLATE, cv2.FONT_HERSHEY_DUPLEX, 2.6, 6)[0]
     cv2.putText(img, PLATE, ((512 - size[0]) // 2, (128 + size[1]) // 2), cv2.FONT_HERSHEY_DUPLEX, 2.6,
                 (20, 20, 20), 6, cv2.LINE_AA)
+    cv2.imwrite(path, img)
+    return path
+
+
+def learner_image():
+    path = os.path.join(TEX, "learner_plate.png")
+    img = np.full((256, 256, 3), 250, np.uint8)
+    cv2.rectangle(img, (3, 3), (252, 252), (200, 200, 200), 3)
+    cv2.putText(img, "L", (62, 205), cv2.FONT_HERSHEY_DUPLEX, 6.4, (30, 30, 215), 26, cv2.LINE_AA)
     cv2.imwrite(path, img)
     return path
 
@@ -147,6 +156,12 @@ def body_cage(spec):
     for i in (1, 2, 7, 8):
         for j in (5, 6):
             glass(i, j)
+    crease = bm.edges.layers.float.new("crease_edge")
+    for i in range(len(rings) - 1):
+        for j in (3, 4, 5, count - 3, count - 4, count - 5):
+            edge = bm.edges.get((rings[i][j], rings[i + 1][j]))
+            if edge is not None:
+                edge[crease] = 0.55 if j in (4, count - 4) else 0.35
     bm.normal_update()
     return bm
 
@@ -257,8 +272,8 @@ def build(spec, levels, out_name):
     front_axle = length / 2 - spec["front_overhang_m"]
     rear_axle = front_axle - wheelbase
 
-    paint = material("Paint", (0.02, 0.32, 0.42), rough=0.28, metallic=0.55)
-    glass = material("Glass", (0.015, 0.02, 0.025), rough=0.06)
+    paint = material("Paint", (0.8, 0.2, 0.03), rough=0.35, metallic=0.1)
+    glass = material("Glass", (0.05, 0.06, 0.07), rough=0.05, metallic=0.4)
     black = material("TrimBlack", (0.02, 0.02, 0.022), rough=0.55)
     tyre = material("Tyre", (0.025, 0.025, 0.027), rough=0.9)
     rim = material("Rim", (0.72, 0.73, 0.75), rough=0.3, metallic=0.9)
@@ -330,6 +345,9 @@ def build(spec, levels, out_name):
     p.add("LampReverse", lamp["LampReverse"], "rear", hw * 0.43, hw * 0.55, 0.84, 0.915, mirror=True)
     p.add("LampBrake", lamp["LampBrake"], "rear", -0.17, 0.17, height - 0.115, height - 0.09, cell=0.0125)
     p.add("Plates", plate, "rear", -0.26, 0.26, 0.60, 0.71, uv=True, lift=0.008)
+    learner = material("LearnerPlate", (1, 1, 1), rough=0.5, image=learner_image())
+    p.add("LearnerPlate", learner, "rear", -hw * 0.62, -hw * 0.62 + 0.2, 1.07, 1.27, uv=True, lift=0.008)
+    p.add("Trim", black, "rear", 0.02, 0.36, 1.035, 1.05, cell=0.02, lift=0.01)
     p.add("LampPlate", lamp["LampPlate"], "rear", -0.2, 0.2, 0.72, 0.735, cell=0.0075, lift=0.01)
     p.add("Trim", black, "rear", -hw * 0.7, hw * 0.7, 0.26, 0.38, round_r=0.03)
     # sides: shut lines, handles and repeaters

@@ -6,8 +6,8 @@
 script = ExtResource("1_route")
 display_name = "Somerset Road, Green Point"
 credit = "Street layout © OpenStreetMap contributors"
-centre_line = PackedVector3Array(63.11, 0, 180.18, 54.75, 0, 160.12, 44.68, 0, 135.62, 26.21, 0, 92.17, 22.29, 0, 82.76, 19.58, 0, 76.08, 8.86, 0, 50.18, -2.99, 0, 22.05, -12.51, 0, -0.87, -38.37, 0, -62.53, -66.65, 0, -132.65, -79.13, 0, -161.59, -94.13, 0, -193.36)
+centre_line = PackedVector3Array(-94.13, 0, -193.36, -79.13, 0, -161.59, -66.65, 0, -132.65, -38.37, 0, -62.53, -12.51, 0, -0.87, -2.99, 0, 22.05, 8.86, 0, 50.18, 19.58, 0, 76.08, 22.29, 0, 82.76, 26.21, 0, 92.17, 44.68, 0, 135.62, 54.75, 0, 160.12, 63.11, 0, 180.18)
 lane_width_m = 3.2
 lanes_each_way = 2
 speed_limit_kmh = 60.0
-signal_distances_m = PackedFloat32Array(105.6, 396.3)
+signal_distances_m = PackedFloat32Array(299.7, 396.3)

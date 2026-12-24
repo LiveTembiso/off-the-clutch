@@ -11,7 +11,7 @@ const DEMO_FLAG := "--demo"
 @export var demo: bool = false
 
 @export_group("Signals")
-@export_range(2.0, 60.0, 0.5) var green_s: float = 4.5
+@export_range(2.0, 60.0, 0.5) var green_s: float = 8.0
 @export_range(2.0, 6.0, 0.5) var amber_s: float = 3.0
 @export_range(2.0, 60.0, 0.5) var red_s: float = 7.0
 @export_range(0.0, 60.0, 0.5) var junction_offset_s: float = 6.0
@@ -21,13 +21,14 @@ const DEMO_FLAG := "--demo"
 @export_range(10.0, 60.0, 1.0) var junction_within_m: float = 30.0
 
 @export_group("Start")
-@export_range(0.0, 400.0, 1.0) var player_start_m: float = 14.0
-@export_range(0.0, 400.0, 1.0) var car_ahead_start_m: float = 58.0
-@export_range(0.0, 400.0, 1.0) var oncoming_start_m: float = 330.0
+@export_range(0.0, 400.0, 1.0) var player_start_m: float = 150.0
+@export_range(0.0, 400.0, 1.0) var car_ahead_start_m: float = 205.0
+@export_range(0.0, 400.0, 1.0) var oncoming_start_m: float = 392.0
 @export var car_ahead_colour: Color = Color(0.9, 0.9, 0.88)
 @export var oncoming_colour: Color = Color(0.62, 0.06, 0.05)
 @export_range(20.0, 80.0, 1.0) var demo_cruise_kmh: float = 54.0
-@export var sun_angles_deg: Vector3 = Vector3(-46.0, -118.0, 0.0)
+@export var leaves_path: NodePath = ^"Street/TreeLeaves"
+@export var sun_angles_deg: Vector3 = Vector3(-48.0, 150.0, 0.0)
 
 var _clock_s: float = 0.0
 ## Each entry: {"at": metres, "junction": bool, "lights": Array[TrafficLight], "offset": seconds}
@@ -40,6 +41,7 @@ var _signals: Array[Dictionary] = []
 
 func _ready() -> void:
 	_sun.rotation_degrees = sun_angles_deg
+	_make_leaves_cut_out()
 	_build_signals()
 	demo = demo or DEMO_FLAG in OS.get_cmdline_user_args()
 	var player := _spawn(player_scene, player_start_m, 0, false, Color(0, 0, 0, 0))
@@ -79,6 +81,19 @@ func stop_distance(here_m: float, against_flow: bool, speed_ms: float) -> float:
 		if state == TrafficLight.State.RED or (state == TrafficLight.State.AMBER and can_stop):
 			nearest = gap
 	return nearest
+
+
+## Leaf textures carry a cut-out shape; draw them with hard edges and from both sides.
+func _make_leaves_cut_out() -> void:
+	var leaves := get_node_or_null(leaves_path) as MeshInstance3D
+	if leaves == null or leaves.mesh == null:
+		return
+	var material := leaves.mesh.surface_get_material(0) as StandardMaterial3D
+	if material == null:
+		return
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = 0.5
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 
 func _spawn(scene: PackedScene, at_m: float, lane: int, against_flow: bool, colour: Color) -> RoadVehicle:

@@ -20,7 +20,7 @@ const WHEEL_NAMES: Array[String] = ["WheelFL", "WheelFR", "WheelRL", "WheelRR"]
 @export_group("Handling")
 @export_range(10.0, 45.0, 0.5) var max_steer_deg: float = 34.0
 @export_range(0.5, 6.0, 0.1) var steer_speed: float = 2.6
-@export_range(1.0, 6.0, 0.1) var launch_accel_ms2: float = 3.2
+@export_range(1.0, 6.0, 0.1) var launch_accel_ms2: float = 2.7
 @export_range(2.0, 12.0, 0.1) var brake_decel_ms2: float = 7.5
 @export_range(10.0, 80.0, 1.0) var suspension_stiffness: float = 42.0
 @export_range(0.05, 0.3, 0.01) var suspension_rest_m: float = 0.14

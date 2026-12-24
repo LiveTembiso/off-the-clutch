@@ -21,7 +21,8 @@ OUT_JSON = os.path.join(ROOT, "source_assets", "osm", "somerset_road.json")
 OUT_TRES = os.path.join(ROOT, "data", "routes", "somerset_road.tres")
 
 ORIGIN = (-33.9150, 18.4182)  # lat, lon: about the middle of the stretch
-MAIN_WAYS = ["5020564", "150945575"]  # Somerset Road, two-way four-lane part, south-east to north-west
+MAIN_WAYS = ["5020564", "150945575"]  # Somerset Road, two-way four-lane part
+TOWARDS_CITY = True  # drive south-east, towards town, so Table Mountain is ahead
 LANE_W = 3.2
 END_STOP_BACK_M = 9.0  # the stop line before the junction at the far end
 DRIVABLE = {"primary", "secondary", "tertiary", "residential", "unclassified", "service", "living_street"}
@@ -52,6 +53,8 @@ def main():
     for wid in MAIN_WAYS:
         refs = ways[wid][0]
         main_ids += refs if not main_ids else refs[1:]
+    if TOWARDS_CITY:
+        main_ids.reverse()
     main_line = [pos[i] for i in main_ids]
 
     roads = []
@@ -124,8 +127,9 @@ def main():
 
     pts = ", ".join(f"{x}, 0, {-y}" for x, y in main_line)
     length = sum(math.dist(a, b) for a, b in zip(main_line, main_line[1:]))
-    # the signal at the very start is behind the driver; the junction at the far end is signalled too
-    stop_list = [along(s["at"]) for s in signals if along(s["at"]) > 20.0] + [round(length - END_STOP_BACK_M, 1)]
+    # signals at the two ends are not crossings on this stretch; the junction at the far end gets a stop line
+    stop_list = [along(s["at"]) for s in signals if 20.0 < along(s["at"]) < length - 20.0]
+    stop_list.append(round(length - END_STOP_BACK_M, 1))
     stops = ", ".join(str(s) for s in stop_list)
     os.makedirs(os.path.dirname(OUT_TRES), exist_ok=True)
     with open(OUT_TRES, "w") as fh:

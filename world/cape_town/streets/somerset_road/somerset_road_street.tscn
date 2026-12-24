@@ -9,10 +9,11 @@
 [ext_resource type="Script" path="res://ui/hud/drive_hud.gd" id="7_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
-sky_top_color = Color(0.2, 0.42, 0.78, 1)
-sky_horizon_color = Color(0.66, 0.78, 0.9, 1)
-ground_bottom_color = Color(0.3, 0.3, 0.3, 1)
-ground_horizon_color = Color(0.66, 0.78, 0.9, 1)
+sky_top_color = Color(0.28, 0.46, 0.74, 1)
+sky_horizon_color = Color(0.64, 0.74, 0.84, 1)
+sky_curve = 0.09
+ground_bottom_color = Color(0.4, 0.42, 0.4, 1)
+ground_horizon_color = Color(0.64, 0.74, 0.84, 1)
 
 [sub_resource type="Sky" id="Sky_day"]
 sky_material = SubResource("ProceduralSkyMaterial_day")
@@ -21,10 +22,18 @@ sky_material = SubResource("ProceduralSkyMaterial_day")
 background_mode = 2
 sky = SubResource("Sky_day")
 ambient_light_source = 2
-ambient_light_color = Color(0.66, 0.69, 0.75, 1)
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.74, 0.76, 0.8, 1)
+ambient_light_energy = 0.36
 reflected_light_source = 2
 tonemap_mode = 2
+tonemap_white = 1.8
+fog_enabled = true
+fog_light_color = Color(0.62, 0.7, 0.8, 1)
+fog_density = 6e-05
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 0.96
 
 [node name="SomersetRoadStreet" type="Node3D"]
 script = ExtResource("1_street")
@@ -39,17 +48,22 @@ environment = SubResource("Environment_day")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 unique_name_in_owner = true
-light_color = Color(1, 0.96, 0.9, 1)
-light_energy = 1.05
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 0.78
+shadow_opacity = 0.82
+shadow_blur = 1.6
 shadow_enabled = true
 directional_shadow_max_distance = 140.0
 
 [node name="ChaseCamera" type="Camera3D" parent="."]
 unique_name_in_owner = true
 current = true
-fov = 62.0
-far = 900.0
+fov = 54.0
+far = 4000.0
 script = ExtResource("6_camera")
+distance_m = 5.4
+height_m = 2.5
+look_height_m = 0.9
 
 [node name="DriveHud" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
