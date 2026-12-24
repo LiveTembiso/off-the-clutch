@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vehicles/common/vehicle_spec.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Family sedan"
+licence_code = 1
+length_m = 4.62
+width_m = 1.8
+height_m = 1.45
+wheelbase_m = 2.7
+track_m = 1.55
+ground_clearance_m = 0.15
+wheel_count = 4
+wheel_radius_m = 0.32
+mass_kg = 1350.0
+power_kw = 95.0
+top_speed_kmh = 195.0
+turning_circle_m = 10.8
+forward_gears = 6

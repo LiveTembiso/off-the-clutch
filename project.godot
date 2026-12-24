@@ -1,0 +1,55 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Off the Clutch"
+config/description="Learn to drive on real K53 test routes, then earn a living on the streets of Cape Town."
+config/version="0.1.0"
+run/main_scene="res://core/boot/boot.tscn"
+config/features=PackedStringArray("4.8")
+config/icon="res://icon.svg"
+
+[autoload]
+
+InputSetup="*res://core/autoload/input_setup.gd"
+Settings="*res://core/autoload/settings.gd"
+GameState="*res://core/autoload/game_state.gd"
+SceneRouter="*res://core/autoload/scene_router.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/unsafe_method_access=1
+
+[display]
+
+window/size/viewport_width=844
+window/size/viewport_height=390
+window/size/window_width_override=1688
+window/size/window_height_override=780
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1

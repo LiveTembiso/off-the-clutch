@@ -1,0 +1,24 @@
+# Godot 4 cache and local editor state
+.godot/
+*.translation
+.nomedia
+
+# Builds and export secrets
+builds/*
+!builds/.gdignore
+!builds/.gitkeep
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Blender backups and OS files
+*.blend1
+*.blend2
+.DS_Store
+Thumbs.db
+
+# Python tools
+__pycache__/
+.venv/

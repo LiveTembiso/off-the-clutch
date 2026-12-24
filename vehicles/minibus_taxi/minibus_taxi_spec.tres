@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vehicles/common/vehicle_spec.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Minibus taxi"
+licence_code = 2
+length_m = 5.38
+width_m = 1.88
+height_m = 2.28
+wheelbase_m = 3.11
+track_m = 1.65
+ground_clearance_m = 0.18
+wheel_count = 4
+wheel_radius_m = 0.34
+mass_kg = 2100.0
+power_kw = 110.0
+top_speed_kmh = 150.0
+turning_circle_m = 12.4
+forward_gears = 5

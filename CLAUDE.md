@@ -1,0 +1,28 @@
+# Working in this repository
+
+Off the Clutch is a Godot 4.8 game (GDScript) for web, Android and iOS from one project.
+Target devices: mid-range to high-end phones and computers.
+
+## Before you finish any change
+
+Run all three and fix what they report:
+
+```sh
+godot --headless --import
+godot --headless --script res://tests/run_checks.gd
+gdformat --check --line-length 110 $(git ls-files '*.gd') && gdlint $(git ls-files '*.gd')
+```
+
+## Rules
+
+- Follow `docs/standards.md` and `docs/asset_pipeline.md`. Read them before adding code or assets.
+- Check engine APIs against the installed engine, not memory: `godot --headless --doctool <dir>` writes the
+  class reference for the exact version in use.
+- Everything must work in both renderers: Mobile (apps) and Compatibility (web). Do not use a feature
+  that only one of them supports without a fallback.
+- Vehicles are built from their `VehicleSpec` (real metres and kilograms). Never eyeball proportions.
+- One unit is one metre. Y is up. Vehicles face -Z.
+- South African roads: drive on the left, right-hand-drive cars, speeds in km/h, K53 rules.
+- Text shown to players is plain South African English. Product decisions live in the claude.ai
+  project doc "off-the-clutch-scope"; the screen designs live in the "Off the Clutch game design" canvas.
+- Never commit export credentials, keystores or signing files.

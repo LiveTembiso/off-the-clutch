@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vehicles/common/vehicle_spec.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Light truck"
+licence_code = 2
+length_m = 6.0
+width_m = 2.1
+height_m = 2.4
+wheelbase_m = 3.4
+track_m = 1.7
+ground_clearance_m = 0.2
+wheel_count = 6
+wheel_radius_m = 0.37
+mass_kg = 3500.0
+power_kw = 110.0
+top_speed_kmh = 110.0
+turning_circle_m = 12.8
+forward_gears = 5

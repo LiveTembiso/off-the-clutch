@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  GODOT_VERSION: 4.8-stable
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check GDScript style
+        run: |
+          pip install "gdtoolkit==4.*"
+          gdformat --check --line-length 110 $(git ls-files '*.gd')
+          gdlint $(git ls-files '*.gd')
+
+      - name: Download Godot
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Import project
+        run: godot --headless --import
+
+      - name: Run project checks
+        run: godot --headless --script res://tests/run_checks.gd

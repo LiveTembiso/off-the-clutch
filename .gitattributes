@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.gd text
+*.tscn text
+*.tres text
+*.godot text
+*.import text
+*.glb binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ktx2 binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
