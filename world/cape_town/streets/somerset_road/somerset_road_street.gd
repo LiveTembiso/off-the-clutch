@@ -17,8 +17,6 @@ const START_FLAG := "--start-m="
 @export_range(2.0, 6.0, 0.5) var amber_s: float = 3.0
 @export_range(2.0, 60.0, 0.5) var red_s: float = 7.0
 @export_range(0.0, 60.0, 0.5) var junction_offset_s: float = 6.0
-## Middle of a crossing to its stop line: half the 3 m crossing plus the 3 m the rules ask for.
-@export_range(1.0, 10.0, 0.1) var stop_line_back_m: float = 4.5
 ## Far-side faces stand this far past the middle of the crossing: 7 m beyond the stop line (6 m is the least).
 @export_range(1.5, 12.0, 0.1) var far_face_past_crossing_m: float = 2.5
 @export_range(6.0, 30.0, 0.5) var junction_far_face_m: float = 14.0
@@ -84,8 +82,7 @@ func stop_distance(here_m: float, against_flow: bool, speed_ms: float) -> float:
 	for entry: Dictionary in _signals:
 		if against_flow and entry["junction"]:
 			continue
-		var back := 0.0 if entry["junction"] else stop_line_back_m
-		var line_m: float = entry["at"] + (back if against_flow else -back)
+		var line_m: float = entry["backward_stop"] if against_flow else entry["forward_stop"]
 		var gap := (here_m - line_m) if against_flow else (line_m - here_m)
 		if gap < -0.5 or gap > nearest:
 			continue
@@ -132,7 +129,9 @@ func _add_traffic_driver(vehicle: RoadVehicle, lane: int, against_flow: bool, cr
 func _build_signals() -> void:
 	var post := route.lane_width_m * float(route.lanes_each_way) + kerb_from_lane_m + post_from_kerb_m
 	var length := route.get_length()
-	for at_m: float in route.signal_distances_m:
+	for index: int in route.signal_distances_m.size():
+		var at_m := route.signal_distances_m[index]
+		var stops: Array[float] = [route.forward_stop_lines_m[index], route.backward_stop_lines_m[index]]
 		var junction := length - at_m < junction_within_m
 		var lights: Array[TrafficLight] = []
 		var walkers: Array[TrafficLight] = []
@@ -145,7 +144,8 @@ func _build_signals() -> void:
 			# at_m is the middle of the pedestrian crossing
 			for way: float in [1.0, -1.0]:
 				var turn := PI if way > 0.0 else 0.0
-				lights.append(_add_light(route.sample(at_m - way * stop_line_back_m, way * post), turn))
+				var stop_m := stops[0] if way > 0.0 else stops[1]
+				lights.append(_add_light(route.sample(stop_m, way * post), turn))
 				lights.append(
 					_add_light(route.sample(at_m + way * far_face_past_crossing_m, way * post), turn)
 				)
@@ -158,6 +158,8 @@ func _build_signals() -> void:
 			. append(
 				{
 					"at": at_m,
+					"forward_stop": stops[0],
+					"backward_stop": stops[1],
 					"junction": junction,
 					"lights": lights,
 					"walkers": walkers,

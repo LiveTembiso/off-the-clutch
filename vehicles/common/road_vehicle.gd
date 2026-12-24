@@ -16,6 +16,7 @@ const WHEEL_NAMES: Array[String] = ["WheelFL", "WheelFR", "WheelRL", "WheelRR"]
 @export var model_scene: PackedScene
 ## Leave fully transparent to keep the model's own paint.
 @export var paint_color: Color = Color(0, 0, 0, 0)
+@export_range(0.0, 1.0, 0.05) var paint_lacquer: float = 0.7
 
 @export_group("Handling")
 @export_range(10.0, 45.0, 0.5) var max_steer_deg: float = 34.0
@@ -54,8 +55,7 @@ func _ready() -> void:
 	_build_collider()
 	_build_wheels(model)
 	_collect_lamps(model)
-	if paint_color.a > 0.0:
-		_repaint(model)
+	_finish_paint(model)
 	_update_lamps()
 
 
@@ -164,7 +164,8 @@ func _collect_lamps(model: Node3D) -> void:
 		_lamps[String(mesh.name)] = own
 
 
-func _repaint(model: Node3D) -> void:
+## Gives the paint its lacquer shine and, when asked, another colour.
+func _finish_paint(model: Node3D) -> void:
 	for node: Node in model.get_children():
 		var mesh := node as MeshInstance3D
 		if mesh == null or mesh.mesh == null:
@@ -173,7 +174,11 @@ func _repaint(model: Node3D) -> void:
 			var material := mesh.get_active_material(surface) as StandardMaterial3D
 			if material != null and material.resource_name == "Paint":
 				var own := material.duplicate() as StandardMaterial3D
-				own.albedo_color = paint_color
+				own.clearcoat_enabled = true
+				own.clearcoat = paint_lacquer
+				own.clearcoat_roughness = 0.08
+				if paint_color.a > 0.0:
+					own.albedo_color = paint_color
 				mesh.set_surface_override_material(surface, own)
 
 
@@ -189,9 +194,9 @@ func _update_lamps() -> void:
 	var blink := is_blink_lit()
 	var left := indicator == Indicator.LEFT or indicator == Indicator.HAZARD
 	var right := indicator == Indicator.RIGHT or indicator == Indicator.HAZARD
-	_set_lamp("LampIndicatorLeft", left and blink, 1.8)
-	_set_lamp("LampIndicatorRight", right and blink, 1.8)
-	_set_lamp("LampBrake", brake_input > 0.05, 1.5)
+	_set_lamp("LampIndicatorLeft", left and blink, 2.4)
+	_set_lamp("LampIndicatorRight", right and blink, 2.4)
+	_set_lamp("LampBrake", brake_input > 0.05, 2.4)
 	_set_lamp("LampReverse", reversing, 2.0)
 	_set_lamp("LampHead", headlights_on, 3.0)
 	_set_lamp("LampTail", headlights_on, 0.8)

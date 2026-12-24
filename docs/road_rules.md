@@ -45,6 +45,17 @@ sources read on 24 December 2026 and must be checked before it is relied on.
 | RTM4 | Block pedestrian crossing | White blocks, used where there are no signals | Blocks 2.4 m to 3 m long, 600 mm wide, 600 mm apart | 7.2.4 |
 | RM11 | Zig-zag zone lines | Replace the lane and edge lines before a crossing with no signals | 100 mm, 2 m line, 150 mm gap. No parking within 30 m | 7.2.15 |
 
+## Stop lines and side roads
+
+A stop line is always **before** the junction it protects. Where a side road opens onto the street between a
+stop line and its crossing or signal, the stop line moves back to before that side road, 2 m from its edge
+(the manual allows 1.2 m to 15 m, section 7.2.1). A vehicle must never be made to wait across the mouth of a
+side road. `tools/import_street.py` works this out for every signal and `tests/test_street.gd` fails if the
+car ever waits inside a junction.
+
+On Somerset Road this moved the town-bound stop line at the pedestrian signal from 4.5 m to 12.5 m before the
+crossing, because a side road joins on the left just before it.
+
 ## Arrows and boxes
 
 - RM8 mandatory lane arrows are yellow, 2.5 m to 4 m long at 50 to 60 km/h, about 1 m before the stop line (7.2.12).

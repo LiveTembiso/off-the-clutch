@@ -11,6 +11,12 @@ extends Resource
 @export_range(20.0, 120.0, 10.0) var speed_limit_kmh: float = 60.0
 ## Distance along the centre line of each traffic signal's crossing point.
 @export var signal_distances_m: PackedFloat32Array = PackedFloat32Array()
+## The stop line for each signal, for traffic going with and against the direction of increasing distance.
+## A stop line is always before any side road that opens ahead of the crossing. -1 means no stop line.
+@export var forward_stop_lines_m: PackedFloat32Array = PackedFloat32Array()
+@export var backward_stop_lines_m: PackedFloat32Array = PackedFloat32Array()
+## Where side roads open onto this street: pairs of from and to distances. Nobody may wait inside one.
+@export var side_road_spans_m: PackedFloat32Array = PackedFloat32Array()
 
 
 func get_length() -> float:
@@ -63,3 +69,11 @@ func distance_of(point: Vector3) -> float:
 func lane_offset(lane: int, against_flow: bool = false) -> float:
 	var from_centre := (float(lanes_each_way - lane) - 0.5) * lane_width_m
 	return -from_centre if against_flow else from_centre
+
+
+## True when any part of the stretch from_m to to_m lies across the mouth of a side road.
+func is_across_side_road(from_m: float, to_m: float) -> bool:
+	for i: int in range(0, side_road_spans_m.size() - 1, 2):
+		if to_m > side_road_spans_m[i] and from_m < side_road_spans_m[i + 1]:
+			return true
+	return false

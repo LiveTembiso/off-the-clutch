@@ -293,7 +293,9 @@ def main():
     half = lane * 2
     edge = half + MAIN_KERB_EXTRA_M  # kerb face, measured from the centre line
     crossing_half = rules.CROSSING_WIDTH_M / 2
-    stop_back = crossing_half + rules.STOP_BEFORE_CROSSING_MIDBLOCK_M  # crossing centre to stop line centre
+    # stop lines come from the importer, which keeps them before any side road (see docs/road_rules.md)
+    fwd = {round(e["crossing"], 1): e["forward"] for e in data["stop_lines"]}
+    bwd = {round(e["crossing"], 1): e["backward"] for e in data["stop_lines"]}
 
     def spans(blocked, start=0.0, end=None):
         """The stretches of road left over once the blocked (from, to) pairs are taken out."""
@@ -314,10 +316,10 @@ def main():
             s += stroke + gap
 
     # nothing is painted through a crossing, between its two stop lines
-    boxes = [(c - stop_back, c + stop_back) for c in crossing_s] + [(junction_stop_s, line.length)]
+    boxes = [(fwd[c], bwd[c]) for c in crossing_s] + [(junction_stop_s, line.length)]
     # RM1 no overtaking line: solid for 27 m before every stop line, in both directions
-    solid = [(c - stop_back - rules.NO_OVERTAKING_BEFORE_STOP_M, c - stop_back) for c in crossing_s]
-    solid += [(c + stop_back, c + stop_back + rules.NO_OVERTAKING_BEFORE_STOP_M) for c in crossing_s]
+    solid = [(fwd[c] - rules.NO_OVERTAKING_BEFORE_STOP_M, fwd[c]) for c in crossing_s]
+    solid += [(bwd[c], bwd[c] + rules.NO_OVERTAKING_BEFORE_STOP_M) for c in crossing_s]
     solid.append((junction_stop_s - rules.NO_OVERTAKING_BEFORE_STOP_M, junction_stop_s))
     solid.append((0.0, rules.NO_OVERTAKING_BEFORE_STOP_M))  # the signalled junction this stretch starts at
     for a, b in solid:
@@ -344,9 +346,9 @@ def main():
     for c in crossing_s:
         for ds in (-crossing_half, crossing_half):
             line.strip(paint, c + ds - rules.CROSSING_LINE_M / 2, c + ds + rules.CROSSING_LINE_M / 2, 0.0, edge * 2)
-        line.strip(paint, c - stop_back - rules.STOP_LINE_M / 2, c - stop_back + rules.STOP_LINE_M / 2,
+        line.strip(paint, fwd[c] - rules.STOP_LINE_M / 2, fwd[c] + rules.STOP_LINE_M / 2,
                    approach_mid, approach_w)
-        line.strip(paint, c + stop_back - rules.STOP_LINE_M / 2, c + stop_back + rules.STOP_LINE_M / 2,
+        line.strip(paint, bwd[c] - rules.STOP_LINE_M / 2, bwd[c] + rules.STOP_LINE_M / 2,
                    -approach_mid, approach_w)
     line.strip(paint, junction_stop_s - rules.STOP_LINE_M / 2, junction_stop_s + rules.STOP_LINE_M / 2,
                approach_mid, approach_w)

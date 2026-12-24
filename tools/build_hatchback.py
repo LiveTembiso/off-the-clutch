@@ -35,14 +35,22 @@ def read_spec():
     return {k: float(v) for k, v in re.findall(r"^(\w+_m) = ([\d.]+)$", text, re.M)}
 
 
-def material(name, color, rough=0.5, metallic=0.0, emission=None, image=None):
+def material(name, color, rough=0.5, metallic=0.0, emission=None, image=None, alpha=1.0):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
-    mat.use_backface_culling = name in ("Paint", "Glass")  # the shell is one-sided; thin panels are not
+    mat.use_backface_culling = name in ("Paint", "Glass", "Interior")  # the shell is one-sided; thin panels are not
     bsdf = mat.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
     bsdf.inputs["Roughness"].default_value = rough
     bsdf.inputs["Metallic"].default_value = metallic
+    if alpha < 1.0:  # see-through: exported as a blended material
+        bsdf.inputs["Alpha"].default_value = alpha
+        for attr, value in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+            if hasattr(mat, attr):
+                try:
+                    setattr(mat, attr, value)
+                except (TypeError, AttributeError):
+                    pass
     if image:
         tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
         tex.image = bpy.data.images.load(image)
@@ -152,6 +160,11 @@ def body_cage(spec):
         for column in (j, mirror):
             if (i, column) in faces:
                 faces[(i, column)].material_index = 1
+    last = len(rings) - 2
+    for i in range(len(rings) - 1):  # black sills, and deeper black on the bumper bottoms
+        for j in ((1, 2) if i in (0, 1, last - 1, last) else (1,)):
+            for column in (j, count - 1 - j):
+                faces[(i, column)].material_index = 2
     for i in (4, 6):
         glass(i, 4)
     for i in (1, 2, 7, 8):
@@ -275,7 +288,9 @@ def build(spec, levels, out_name):
     rear_axle = front_axle - wheelbase
 
     paint = material("Paint", (0.8, 0.2, 0.03), rough=0.35, metallic=0.1)
-    glass = material("Glass", (0.05, 0.06, 0.07), rough=0.05, metallic=0.4)
+    glass = material("Glass", (0.1, 0.14, 0.16), rough=0.04, metallic=0.2, alpha=0.42)
+    cabin = material("Interior", (0.055, 0.055, 0.06), rough=0.9)
+    seat_cloth = material("SeatCloth", (0.13, 0.13, 0.15), rough=0.95)
     black = material("TrimBlack", (0.02, 0.02, 0.022), rough=0.55)
     tyre = material("Tyre", (0.025, 0.025, 0.027), rough=0.9)
     rim = material("Rim", (0.72, 0.73, 0.75), rough=0.3, metallic=0.9)
@@ -331,13 +346,16 @@ def build(spec, levels, out_name):
         "LampPlate": material("LampPlate", (0.9, 0.9, 0.9), 0.3, emission=(1, 1, 0.95)),
     }
     hw = width / 2
+    housing = material("LampHousing", (0.015, 0.015, 0.017), rough=0.35)
+    p.add("LampHousing", housing, "front", hw * 0.4, hw * 0.93, 0.53, 0.72, round_r=0.035, lift=0.003, mirror=True)
+    p.add("LampHousing", housing, "rear", hw * 0.4, hw * 0.96, 0.822, 1.018, round_r=0.03, lift=0.003, mirror=True)
     # front: headlamps inboard, amber indicators at the outer corners, daytime strip beneath
     p.add("LampHead", lamp["LampHead"], "front", hw * 0.44, hw * 0.74, 0.585, 0.70, round_r=0.03, mirror=True)
     p.add("LampIndicatorRight", lamp["LampIndicatorRight"], "front", hw * 0.755, hw * 0.90, 0.60, 0.70, round_r=0.025)
     p.add("LampIndicatorLeft", lamp["LampIndicatorLeft"], "front", -hw * 0.90, -hw * 0.755, 0.60, 0.70, round_r=0.025)
     p.add("LampDaytime", lamp["LampDaytime"], "front", hw * 0.46, hw * 0.86, 0.545, 0.57, cell=0.012, mirror=True)
     p.add("Trim", black, "front", -hw * 0.40, hw * 0.40, 0.60, 0.69, round_r=0.02)
-    p.add("Trim", black, "front", -hw * 0.66, hw * 0.66, 0.25, 0.39, round_r=0.03)
+    p.add("LampReverse", lamp["LampReverse"], "front", hw * 0.6, hw * 0.74, 0.3, 0.36, round_r=0.02, mirror=True)
     p.add("Plates", plate, "front", -0.26, 0.26, 0.42, 0.53, uv=True, lift=0.008)
     # rear: indicators outermost, tail above brake, reverse inboard, high brake lamp, plate and its light
     p.add("LampIndicatorRight", lamp["LampIndicatorRight"], "rear", hw * 0.78, hw * 0.93, 0.84, 1.00, round_r=0.025)
@@ -351,7 +369,6 @@ def build(spec, levels, out_name):
     p.add("LearnerPlate", learner, "rear", -hw * 0.62, -hw * 0.62 + 0.2, 1.07, 1.27, uv=True, lift=0.008)
     p.add("Trim", black, "rear", 0.02, 0.36, 1.035, 1.05, cell=0.02, lift=0.01)
     p.add("LampPlate", lamp["LampPlate"], "rear", -0.2, 0.2, 0.72, 0.735, cell=0.0075, lift=0.01)
-    p.add("Trim", black, "rear", -hw * 0.7, hw * 0.7, 0.26, 0.38, round_r=0.03)
     # sides: shut lines, handles and repeaters
     for face, sign in (("right", 1), ("left", -1)):
         for y in (length * 0.235, -length * 0.123, -length * 0.31):
@@ -370,6 +387,52 @@ def build(spec, levels, out_name):
         for v in made["verts"]:
             v.co = Vector((v.co.x * 0.2 + sign * (hw + 0.09), v.co.y * 0.09 + length * 0.185, v.co.z * 0.13 + 0.985))
     mirrors = link("Mirrors", bm, [paint], smooth_angle=60)
+
+    # --- cabin: an inner skin so nobody sees through the bodywork, then seats, dash and steering wheel ---
+    inner = bmesh.new()
+    inner.from_mesh(body.data)
+    bmesh.ops.delete(inner, geom=[f for f in inner.faces if f.material_index != 0], context="FACES")
+    mid_z = (height + spec["ground_clearance_m"]) / 2
+    for v in inner.verts:
+        v.co = Vector((v.co.x * 0.97, v.co.y * 0.985, mid_z + (v.co.z - mid_z) * 0.965))
+    bmesh.ops.reverse_faces(inner, faces=inner.faces[:])
+    link("Interior", inner, [cabin], smooth_angle=60)
+
+    def block(bm_, centre, size, slot=0, taper=1.0):
+        made = bmesh.ops.create_cube(bm_, size=1.0)
+        for v in made["verts"]:
+            squeeze = taper if v.co.z > 0 else 1.0
+            v.co = Vector((centre[0] + v.co.x * size[0] * squeeze, centre[1] + v.co.y * size[1],
+                           centre[2] + v.co.z * size[2]))
+        for f in {f for v in made["verts"] for f in v.link_faces}:
+            f.material_index = slot
+
+    floor_z = spec["ground_clearance_m"] + 0.12
+    seats = bmesh.new()
+    for x in (-0.36, 0.36):  # front seats
+        block(seats, (x, -0.12, floor_z + 0.2), (0.5, 0.5, 0.16))
+        block(seats, (x, -0.42, floor_z + 0.56), (0.48, 0.13, 0.66), taper=0.9)
+        block(seats, (x, -0.44, floor_z + 0.99), (0.26, 0.1, 0.18))
+    block(seats, (0.0, -1.0, floor_z + 0.2), (1.24, 0.5, 0.16))  # back bench
+    block(seats, (0.0, -1.3, floor_z + 0.54), (1.24, 0.13, 0.6), taper=0.95)
+    for x in (-0.36, 0.36):
+        block(seats, (x, -1.32, floor_z + 0.93), (0.24, 0.1, 0.16))
+    block(seats, (0.0, 0.72, floor_z + 0.62), (1.36, 0.5, 0.26), slot=1)  # dashboard
+    block(seats, (0.0, -0.1, floor_z + 0.16), (0.2, 1.3, 0.2), slot=1)  # centre console
+    bmesh.ops.bevel(seats, geom=seats.edges[:], offset=0.03, segments=2, affect="EDGES")
+    link("Seats", seats, [seat_cloth, cabin], smooth_angle=50)
+
+    ring = bmesh.new()  # steering wheel on the right: this is a right-hand-drive car
+    bmesh.ops.create_circle(ring, segments=20, radius=0.018)
+    for v in ring.verts:
+        v.co = Vector((v.co.x + 0.175, 0.0, v.co.y))
+    bmesh.ops.spin(ring, geom=ring.verts[:] + ring.edges[:], axis=(0, 0, 1), cent=(0, 0, 0), angle=math.tau, steps=24)
+    bmesh.ops.remove_doubles(ring, verts=ring.verts, dist=0.0005)
+    block(ring, (0.0, 0.0, 0.0), (0.34, 0.035, 0.02))
+    block(ring, (0.0, -0.085, 0.0), (0.035, 0.17, 0.02))
+    wheel_obj = link("SteeringWheel", ring, [cabin], smooth_angle=50)
+    wheel_obj.location = (0.36, 0.4, floor_z + 0.68)
+    wheel_obj.rotation_euler = (math.radians(-68), 0, 0)
 
     # split the body by material so glass and trim are their own objects
     bm = bmesh.new()

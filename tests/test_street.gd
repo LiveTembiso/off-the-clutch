@@ -22,9 +22,12 @@ func _initialize() -> void:
 	var stopped_at_red := false
 	var stopped_over_line := false
 	var first_signal: float = route.signal_distances_m[0]
-	var stop_zone_from_m := first_signal - 25.0
-	# The stop line is 4.5 m before the middle of the crossing; the nose (half the car) must stay behind it.
-	var stop_zone_to_m := first_signal - 4.5 - player.spec.length_m * 0.5
+	var first_stop: float = route.forward_stop_lines_m[0]
+	var nose := player.spec.length_m * 0.5
+	var waited_in_junction := false
+	var stop_zone_from_m := first_stop - 12.0
+	# The nose (half the car ahead of its middle) must stay behind the stop line.
+	var stop_zone_to_m := first_stop - nose
 	var worst_tilt := 0.0
 	var worst_off_lane := 0.0
 	var ticks := int(SECONDS * 60.0)
@@ -43,6 +46,9 @@ func _initialize() -> void:
 		)
 		if here > stop_zone_from_m and here < stop_zone_to_m and player.get_speed_kmh() < 0.5:
 			stopped_at_red = true
+		var waiting := player.get_speed_kmh() < 0.5 and here < route.get_length() - 30.0
+		if waiting and route.is_across_side_road(here - nose, here + nose):
+			waited_in_junction = true
 		if here > stop_zone_to_m and here < first_signal and player.get_speed_kmh() < 0.5:
 			stopped_over_line = true
 		if tick % int(REPORT_EVERY_S * 60.0) == 0:
@@ -69,6 +75,7 @@ func _initialize() -> void:
 	_expect(
 		stopped_at_red, "the car should stop at the red pedestrian signal with its nose behind the stop line"
 	)
+	_expect(not waited_in_junction, "the car must never wait across the mouth of a side road")
 	_expect(not stopped_over_line, "the car must not stop past the stop line")
 	_expect(worst_tilt < 8.0, "the car should stay upright, tilted %.1f degrees" % worst_tilt)
 	_expect(worst_off_lane < 1.0, "the car should hold its lane, drifted %.2f m" % worst_off_lane)
