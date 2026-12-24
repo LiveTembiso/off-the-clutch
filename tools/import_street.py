@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "source_assets", "osm", "somerset_road.osm")
 OUT_JSON = os.path.join(ROOT, "source_assets", "osm", "somerset_road.json")
 OUT_TRES = os.path.join(ROOT, "data", "routes", "somerset_road.tres")
+OUT_TURN = os.path.join(ROOT, "data", "routes", "somerset_road_left_into_alfred_street.tres")
 
 ORIGIN = (-33.9150, 18.4182)  # lat, lon: about the middle of the stretch
 MAIN_WAYS = ["5020564", "150945575"]  # Somerset Road, two-way four-lane part
@@ -30,9 +31,54 @@ LANE_W = 3.2
 MAIN_KERB_EXTRA_M = 0.35  # same as tools/build_street.py
 STOP_FROM_CROSSING_M = 4.5  # half the 3 m crossing plus the 3 m the rules ask for
 STOP_FROM_SIDE_ROAD_M = 2.0
+TURN_INTO_WAY = "704276007"  # Alfred Street
+TURN_KEEP_LEFT_M = 0.9  # left of the side street's centre line
+TURN_RADIUS_M = 5.0
+TURN_DRIVE_ON_M = 60.0
 END_STOP_BACK_M = 9.0  # the stop line before the junction at the far end
 DRIVABLE = {"primary", "secondary", "tertiary", "residential", "unclassified", "service", "living_street"}
 DEFAULT_LANES = {"primary": 2, "secondary": 2, "tertiary": 2, "residential": 2, "unclassified": 2}
+
+
+def write_turn_route(shape, roads, length):
+    """The demo drive: along the kerb lane, then left into Alfred Street (one-way, away from Somerset Road)."""
+    side = next(r for r in roads if r["id"] == TURN_INTO_WAY)
+    lane = shape.parallel_offset(LANE_W * 1.5, "left")
+    into = LineString(side["line"]).parallel_offset(TURN_KEEP_LEFT_M, "left")
+    corner = lane.intersection(into)
+    corner = corner if corner.geom_type == "Point" else list(corner.geoms)[0]
+    before, after = lane.project(corner), into.project(corner)
+    path = [lane.interpolate(s) for s in [i * 5.0 for i in range(int((before - TURN_RADIUS_M) // 5.0) + 1)]]
+    p0, p2 = lane.interpolate(before - TURN_RADIUS_M), into.interpolate(after + TURN_RADIUS_M)
+    for i in range(13):  # a smooth corner between the two straight lines
+        u = i / 12
+        path.append(Point((1 - u) ** 2 * p0.x + 2 * u * (1 - u) * corner.x + u**2 * p2.x,
+                          (1 - u) ** 2 * p0.y + 2 * u * (1 - u) * corner.y + u**2 * p2.y))
+    s = after + TURN_RADIUS_M + 5.0
+    while s < min(into.length, after + TURN_RADIUS_M + TURN_DRIVE_ON_M):
+        path.append(into.interpolate(s))
+        s += 5.0
+    pts = ", ".join(f"{round(q.x, 2)}, 0, {round(-q.y, 2)}" for q in path)
+    turn_at = round(LineString([(q.x, q.y) for q in path]).project(p0), 1)
+    with open(OUT_TURN, "w") as fh:
+        fh.write(
+            '[gd_resource type="Resource" script_class="StreetRoute" format=3]\n\n'
+            '[ext_resource type="Script" path="res://world/shared/street_route.gd" id="1_route"]\n\n'
+            "[resource]\n"
+            'script = ExtResource("1_route")\n'
+            'display_name = "Somerset Road, then left into Alfred Street"\n'
+            'credit = "Street layout © OpenStreetMap contributors"\n'
+            f"centre_line = PackedVector3Array({pts})\n"
+            "centre_line_is_path = true\n"
+            f"lane_width_m = {LANE_W}\n"
+            "lanes_each_way = 1\n"
+            "speed_limit_kmh = 60.0\n"
+            f"turn_at_m = {turn_at}\n"
+            f"turn_length_m = {round(TURN_RADIUS_M * 2.2, 1)}\n"
+            "turn_is_left = true\n"
+            f'turn_into_name = "{side["name"]}"\n'
+        )
+    print(f"turn route: {len(path)} points, turn starts at {turn_at} m into {side['name']}")
 
 
 def main():
@@ -204,6 +250,7 @@ def main():
             f"backward_stop_lines_m = PackedFloat32Array({backward})\n"
             f"side_road_spans_m = PackedFloat32Array({spans})\n"
         )
+    write_turn_route(shape, roads, length)
     print(f"roads {len(roads)}, buildings {len(buildings)}, main {length:.0f} m, stop lines {stop_lines}, mouths {mouths}")
 
 

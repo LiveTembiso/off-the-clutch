@@ -22,6 +22,28 @@ const MIRROR_SIZE := Vector2(200.0, 55.0)
 const MIRROR_BACK_M := 2.25
 const MIRROR_UP_M := 1.2
 const WHEEL_PX := 152.0
+const GEAR_FLASH_S := 0.9
+const CLUTCH_PRESSED_SCALE := 0.9
+const ARROW_AHEAD: Array[Vector2] = [
+	Vector2(15, 2),
+	Vector2(28, 16),
+	Vector2(19, 16),
+	Vector2(19, 32),
+	Vector2(11, 32),
+	Vector2(11, 16),
+	Vector2(2, 16)
+]
+const ARROW_LEFT: Array[Vector2] = [
+	Vector2(2, 12),
+	Vector2(14, 2),
+	Vector2(14, 8),
+	Vector2(26, 8),
+	Vector2(26, 32),
+	Vector2(18, 32),
+	Vector2(18, 16),
+	Vector2(14, 16),
+	Vector2(14, 22)
+]
 
 @export var vehicle: RoadVehicle
 @export var route: StreetRoute
@@ -30,6 +52,9 @@ const WHEEL_PX := 152.0
 @export var number_font: Font = preload("res://ui/theme/fonts/BarlowCondensed-Bold.ttf")
 @export var wheel_texture: Texture2D = preload("res://ui/hud/steering_wheel.png")
 @export var instruction: String = "Straight on"
+## When set, the banner announces this drive's turn as it comes up.
+@export var planned_drive: StreetRoute
+@export_range(30.0, 300.0, 10.0) var announce_turn_m: float = 120.0
 
 var _root: Control
 var _speed: Label
@@ -37,6 +62,12 @@ var _gear: Label
 var _wheel: SteeringWheelControl
 var _indicator_buttons: Dictionary[RoadVehicle.Indicator, Button] = {}
 var _mirror_camera: Camera3D
+var _banner_top: Label
+var _banner_name: Label
+var _banner_arrow: Polygon2D
+var _clutch: Button
+var _gear_flash_s: float = 0.0
+var _shown_gear: String = ""
 
 
 func _ready() -> void:
@@ -49,11 +80,22 @@ func _ready() -> void:
 	_build_right()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if vehicle == null:
 		return
 	_speed.text = "%d" % int(round(vehicle.get_speed_kmh()))
-	_gear.text = "R" if vehicle.reversing else "D"
+	var gear_now := "R" if vehicle.reversing else str(vehicle.gear)
+	if gear_now != _shown_gear:
+		_shown_gear = gear_now
+		_gear_flash_s = GEAR_FLASH_S
+	_gear_flash_s = maxf(0.0, _gear_flash_s - delta)
+	_gear.text = gear_now
+	_gear.add_theme_color_override(&"font_color", INDICATOR_ON if _gear_flash_s > 0.0 else Color.WHITE)
+	# In Easy mode the car works the clutch itself; show the pedal going down for each gear change.
+	_clutch.modulate = Color(0.55, 0.9, 0.7) if vehicle.is_changing_gear() else Color.WHITE
+	_clutch.pivot_offset = Vector2(_clutch.size.x * 0.5, _clutch.size.y)
+	_clutch.scale = Vector2(1.0, CLUTCH_PRESSED_SCALE if vehicle.is_changing_gear() else 1.0)
+	_update_banner()
 	_wheel.shown_steer = vehicle.steering / deg_to_rad(vehicle.max_steer_deg)
 	var lit := vehicle.is_blink_lit()
 	for side: RoadVehicle.Indicator in _indicator_buttons:
@@ -93,23 +135,16 @@ func _build_top() -> void:
 	arrow_holder.custom_minimum_size = Vector2(30, 34)
 	row.add_child(arrow_holder)
 	var arrow := Polygon2D.new()
-	arrow.polygon = PackedVector2Array(
-		[
-			Vector2(15, 2),
-			Vector2(28, 16),
-			Vector2(19, 16),
-			Vector2(19, 32),
-			Vector2(11, 32),
-			Vector2(11, 16),
-			Vector2(2, 16)
-		]
-	)
+	arrow.polygon = PackedVector2Array(ARROW_AHEAD)
 	arrow_holder.add_child(arrow)
+	_banner_arrow = arrow
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override(&"separation", -2)
 	row.add_child(words)
-	words.add_child(_text(instruction, body_font, 13, Color.WHITE))
-	words.add_child(_text(_short_name(), number_font, 26, Color.WHITE))
+	_banner_top = _text(instruction, body_font, 13, Color.WHITE)
+	words.add_child(_banner_top)
+	_banner_name = _text(_short(route.display_name if route else ""), number_font, 26, Color.WHITE)
+	words.add_child(_banner_name)
 
 	var mirror := PanelContainer.new()
 	var frame := _box(Color(0.082, 0.094, 0.11), 9, Color(0.082, 0.094, 0.11), 4)
@@ -231,7 +266,7 @@ func _build_right() -> void:
 	gear_column.add_theme_constant_override(&"separation", 0)
 	gears.add_child(gear_column)
 	gear_column.add_child(_chevron(true))
-	_gear = _text("D", number_font, 28, Color.WHITE)
+	_gear = _text("1", number_font, 28, Color.WHITE)
 	_gear.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gear_column.add_child(_gear)
 	gear_column.add_child(_chevron(false))
@@ -256,6 +291,8 @@ func _build_right() -> void:
 			pedal.add_theme_stylebox_override(state, words)
 		_hold(pedal, spec[3])
 		row.add_child(pedal)
+		if label == "Clutch":
+			_clutch = pedal
 
 
 func _toggle_indicator(side: RoadVehicle.Indicator) -> void:
@@ -273,10 +310,34 @@ func _style_indicator(button: Button, on: bool, lit: bool) -> void:
 	arrow.color = INDICATOR_ON if lit else (INDICATOR_ON.darkened(0.45) if on else MUTED)
 
 
-func _short_name() -> String:
-	if route == null:
-		return ""
-	return route.display_name.get_slice(",", 0).replace("Road", "Rd").replace("Street", "St")
+func _short(street: String) -> String:
+	return street.get_slice(",", 0).replace("Road", "Rd").replace("Street", "St")
+
+
+## Announce the planned turn before it, show it through the bend, then name the new street.
+func _update_banner() -> void:
+	if planned_drive == null or planned_drive.turn_at_m < 0.0:
+		return
+	var to_turn := planned_drive.turn_at_m - planned_drive.distance_of(vehicle.global_position)
+	var points := ARROW_AHEAD
+	if to_turn > announce_turn_m:
+		_banner_top.text = instruction
+		_banner_name.text = _short(route.display_name)
+	elif to_turn > -planned_drive.turn_length_m:
+		var side := "left" if planned_drive.turn_is_left else "right"
+		_banner_top.text = (
+			"Turn %s in %d m" % [side, int(to_turn / 10.0) * 10] if to_turn > 10.0 else "Turn %s" % side
+		)
+		_banner_name.text = _short(planned_drive.turn_into_name)
+		points = ARROW_LEFT
+	else:
+		_banner_top.text = instruction
+		_banner_name.text = _short(planned_drive.turn_into_name)
+	var shape := PackedVector2Array(points)
+	if points == ARROW_LEFT and not planned_drive.turn_is_left:
+		for i: int in shape.size():
+			shape[i].x = 30.0 - shape[i].x
+	_banner_arrow.polygon = shape
 
 
 func _chevron(up: bool) -> Control:

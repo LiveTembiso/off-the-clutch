@@ -4,6 +4,7 @@ extends VehicleBody3D
 ## Something else decides what it does: a PlayerDriver or a TrafficDriver sets the inputs below.
 
 signal indicator_changed(state: Indicator)
+signal gear_changed(gear: int)
 
 enum Indicator { OFF, LEFT, RIGHT, HAZARD }
 
@@ -27,6 +28,12 @@ const WHEEL_NAMES: Array[String] = ["WheelFL", "WheelFR", "WheelRL", "WheelRR"]
 @export_range(0.05, 0.3, 0.01) var suspension_rest_m: float = 0.14
 @export_range(0.5, 4.0, 0.05) var blink_hz: float = 1.5
 
+@export_group("Gearbox")
+## Speed in km/h at which the gearbox changes up out of each gear: first entry is first to second.
+@export var change_up_kmh: PackedFloat32Array = PackedFloat32Array([16.0, 30.0, 46.0, 62.0])
+@export_range(1.0, 15.0, 0.5) var change_down_margin_kmh: float = 6.0
+@export_range(0.1, 1.0, 0.05) var change_time_s: float = 0.4
+
 ## Driver inputs. throttle and brake_input are 0 to 1; steer_input is -1 (right) to 1 (left).
 var throttle: float = 0.0
 var brake_input: float = 0.0
@@ -35,6 +42,11 @@ var reversing: bool = false
 var headlights_on: bool = false
 var indicator: Indicator = Indicator.OFF:
 	set = set_indicator
+
+## Which forward gear is engaged, 1 upwards. In Easy mode the car changes gear by itself.
+var gear: int = 1
+## Seconds left of the current gear change; the clutch is down and the engine is not pulling.
+var changing_s: float = 0.0
 
 var _lamps: Dictionary[String, StandardMaterial3D] = {}
 var _blink_time: float = 0.0
@@ -72,6 +84,9 @@ func _physics_process(delta: float) -> void:
 		var by_power := spec.power_kw * 1000.0 / maxf(speed, 1.0)
 		drive = throttle * minf(mass * launch_accel_ms2, by_power)
 	# The engine pushes a VehicleBody3D towards its +Z; this game's vehicles face -Z.
+	_update_gear(speed * 3.6, delta)
+	if changing_s > 0.0:
+		drive = 0.0
 	engine_force = -drive
 	# VehicleBody3D.brake is an impulse per wheel per step, not a force.
 	brake = brake_input * mass * brake_decel_ms2 * delta / float(spec.wheel_count)
@@ -80,6 +95,26 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_blink_time += delta
 	_update_lamps()
+
+
+func is_changing_gear() -> bool:
+	return changing_s > 0.0
+
+
+func _update_gear(speed_kmh: float, delta: float) -> void:
+	changing_s = maxf(0.0, changing_s - delta)
+	if reversing or changing_s > 0.0:
+		return
+	var wanted := gear
+	var top_gear := mini(spec.forward_gears, change_up_kmh.size() + 1)
+	if gear < top_gear and speed_kmh > change_up_kmh[gear - 1]:
+		wanted = gear + 1
+	elif gear > 1 and speed_kmh < change_up_kmh[gear - 2] - change_down_margin_kmh:
+		wanted = gear - 1
+	if wanted != gear:
+		gear = wanted
+		changing_s = change_time_s
+		gear_changed.emit(gear)
 
 
 ## Metres per second along the vehicle's nose. Negative when rolling backwards.

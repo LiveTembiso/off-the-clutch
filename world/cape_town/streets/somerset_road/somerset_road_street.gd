@@ -7,6 +7,8 @@ const DEMO_FLAG := "--demo"
 const START_FLAG := "--start-m="
 
 @export var route: StreetRoute
+## The planned drive the autopilot follows in a demo: along the road, then a turn.
+@export var demo_route: StreetRoute
 @export var player_scene: PackedScene
 @export var traffic_scene: PackedScene
 ## The player's car drives itself. Also switched on by the --demo flag.
@@ -27,6 +29,7 @@ const START_FLAG := "--start-m="
 @export_range(2.0, 3.0, 0.05) var pedestrian_head_height_m: float = 2.45
 @export_range(1.0, 6.0, 0.1) var amber_stop_decel_ms2: float = 3.5
 @export_range(10.0, 60.0, 1.0) var junction_within_m: float = 30.0
+@export_range(8.0, 40.0, 1.0) var off_street_m: float = 14.0
 
 @export_group("Start")
 @export_range(0.0, 400.0, 1.0) var player_start_m: float = 150.0
@@ -58,7 +61,8 @@ func _ready() -> void:
 	var player := _spawn(player_scene, player_start_m, 0, false, Color(0, 0, 0, 0))
 	player.name = "Player"
 	if demo:
-		_add_traffic_driver(player, 0, false, demo_cruise_kmh)
+		_add_traffic_driver(player, 0, false, demo_cruise_kmh, demo_route if demo_route else route)
+		_hud.planned_drive = demo_route
 	else:
 		player.add_child(PlayerDriver.new())
 	var ahead := _spawn(traffic_scene, car_ahead_start_m, 1, false, car_ahead_colour)
@@ -76,8 +80,11 @@ func _process(delta: float) -> void:
 	_update_signals()
 
 
-## How far ahead the next stop line is that a driver at here_m must stop at. INF when none.
-func stop_distance(here_m: float, against_flow: bool, speed_ms: float) -> float:
+## How far ahead the next stop line is that a driver at this position must stop at. INF when none.
+func stop_distance(position_now: Vector3, against_flow: bool, speed_ms: float) -> float:
+	var here_m := route.distance_of(position_now)
+	if position_now.distance_to(route.sample(here_m).origin) > off_street_m:
+		return INF  # the car has turned off this street
 	var nearest := INF
 	for entry: Dictionary in _signals:
 		if against_flow and entry["junction"]:
@@ -114,9 +121,11 @@ func _spawn(scene: PackedScene, at_m: float, lane: int, against_flow: bool, colo
 	return vehicle
 
 
-func _add_traffic_driver(vehicle: RoadVehicle, lane: int, against_flow: bool, cruise_kmh: float) -> void:
+func _add_traffic_driver(
+	vehicle: RoadVehicle, lane: int, against_flow: bool, cruise_kmh: float, along: StreetRoute = null
+) -> void:
 	var driver := TrafficDriver.new()
-	driver.route = route
+	driver.route = along if along else route
 	driver.lane = lane
 	driver.against_flow = against_flow
 	driver.cruise_kmh = cruise_kmh

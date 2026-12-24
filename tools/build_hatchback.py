@@ -100,46 +100,52 @@ def link(name, bm, materials, smooth_angle=None):
 
 
 def body_cage(spec):
-    """Sparse quad cage: one ring of 14 points per station, tail to nose."""
+    """Quad cage for the body: one ring of points per station, tail to nose.
+
+    Points and stations are doubled up a few centimetres apart wherever the real car has a crisp edge
+    (sill, shoulder, roof rail, bumper faces, roof ends, cowl), so the smoothed surface keeps flat panels
+    and tight corners instead of turning into a bubble.
+    """
     length, half_w, top = spec["length_m"], spec["width_m"] / 2, spec["height_m"]
     floor = spec["ground_clearance_m"]
-    roof_w = half_w * 0.69
-    #        y      top   belt  half-width  floor
+    roof_w = half_w * 0.70
+    #   y (m from centre), top, belt, width factor, floor lift
     stations = [
-        (-0.500, 0.86, 0.80, 0.84, floor + 0.10),
-        (-0.488, 1.00, 0.90, 0.93, floor + 0.04),
-        (-0.445, 1.16, 0.98, 0.98, floor),
-        (-0.358, 1.43, 1.00, 1.00, floor),
-        (-0.320, 1.47, 1.00, 1.00, floor),
-        (-0.135, 1.48, 0.97, 1.00, floor),
-        (-0.110, 1.48, 0.965, 1.00, floor),
-        (0.075, 1.46, 0.94, 1.00, floor),
-        (0.105, 1.42, 0.935, 1.00, floor),
-        (0.252, 0.99, 0.93, 1.00, floor),
-        (0.285, 0.965, 0.90, 0.995, floor),
-        (0.432, 0.86, 0.80, 0.96, floor),
-        (0.484, 0.76, 0.70, 0.90, floor + 0.04),
-        (0.500, 0.66, 0.60, 0.78, floor + 0.10),
+        (-2.025, 0.93, 0.85, 0.88, 0.15),  # 0 tail face
+        (-1.995, 1.03, 0.90, 0.955, 0.04),  # 1
+        (-1.94, 1.09, 0.935, 0.98, 0.0),  # 2 bottom of the back window
+        (-1.62, 1.395, 0.955, 0.995, 0.0),  # 3
+        (-1.50, 1.458, 0.96, 1.0, 0.0),  # 4 back edge of the roof
+        (-1.28, 1.476, 0.955, 1.0, 0.0),  # 5 back of the rear door glass
+        (-0.52, 1.48, 0.94, 1.0, 0.0),  # 6 front of the rear door glass
+        (-0.43, 1.48, 0.938, 1.0, 0.0),  # 7 front of the B pillar
+        (0.30, 1.455, 0.925, 1.0, 0.0),  # 8 front of the front door glass
+        (0.38, 1.428, 0.92, 1.0, 0.0),  # 9 top of the windscreen
+        (1.03, 0.985, 0.915, 1.0, 0.0),  # 10 bottom of the windscreen
+        (1.10, 0.955, 0.90, 1.0, 0.0),  # 11 back edge of the bonnet
+        (1.68, 0.868, 0.80, 0.985, 0.0),  # 12
+        (1.92, 0.80, 0.72, 0.955, 0.02),  # 13 front edge of the bonnet
+        (1.995, 0.71, 0.64, 0.915, 0.05),  # 14
+        (2.025, 0.62, 0.57, 0.85, 0.15),  # 15 nose face
     ]
-    scale_z = top / 1.48
+    scale_y, scale_z = length / 4.05, top / 1.48
     bm = bmesh.new()
     rings = []
-    for y, z_top, z_belt, w, z_floor in stations:
-        z_top, z_belt, hw = z_top * scale_z, z_belt * scale_z, w * half_w
-        cabin = max(0.0, min(1.0, (z_top - z_belt) / 0.42))
-        rail_x = hw * 0.86 + (roof_w - hw * 0.86) * cabin
-        half = [
-            (0.0, z_floor),
-            (hw * 0.80, z_floor),
-            (hw * 0.97, z_floor + 0.10),
-            (hw, (z_floor + z_belt) / 2 + 0.05),
-            (hw * 0.985, z_belt),
-            (rail_x, z_top - 0.05 - 0.03 * cabin),
-            (rail_x * 0.55, z_top),
-            (0.0, z_top + 0.012),
+    for y, z_top, z_belt, w, lift in stations:
+        z_top, z_belt, hw, zf = z_top * scale_z, z_belt * scale_z, w * half_w, floor + lift
+        cabin = max(0.0, min(1.0, (z_top - z_belt - 0.1) / 0.3))
+        low = [  # the same on every station: floor, sill, door, shoulder
+            (0.0, zf), (hw * 0.86, zf), (hw * 0.965, zf + 0.03), (hw * 0.992, zf + 0.14),
+            (hw, zf + 0.34), (hw, z_belt - 0.2), (hw * 0.994, z_belt - 0.05), (hw * 0.968, z_belt),
         ]
+        bonnet = [(hw * 0.95, z_top - 0.035), (hw * 0.9, z_top - 0.018), (hw * 0.8, z_top - 0.006),
+                  (hw * 0.42, z_top), (0.0, z_top + 0.006)]
+        house = [(hw * 0.95, z_belt + 0.018), (roof_w + 0.035, z_top - 0.1), (roof_w, z_top - 0.045),
+                 (roof_w * 0.6, z_top - 0.004), (0.0, z_top)]
+        high = [(a[0] + (c[0] - a[0]) * cabin, a[1] + (c[1] - a[1]) * cabin) for a, c in zip(bonnet, house)]
+        half = low + high
         loop = half + [(-x, z) for x, z in reversed(half[1:-1])]
-        rings.append([bm.verts.new((x, y * length, z)) for x, z in loop])
+        rings.append([bm.verts.new((x, y * scale_y, z)) for x, z in loop])
     count = len(rings[0])
     faces = {}
     for i in range(len(rings) - 1):
@@ -149,34 +155,36 @@ def body_cage(spec):
             faces[(i, j)] = bm.faces.new((d, c, b, a))
     for ring, flip in ((rings[0], False), (rings[-1], True)):
         centre = sum((v.co for v in ring), Vector()) / count
-        inner = [bm.verts.new(centre + (v.co - centre) * 0.45 + Vector((0, -0.02 if not flip else 0.02, 0))) for v in ring]
+        push = Vector((0, 0.012 if flip else -0.012, 0))
+        inner = [bm.verts.new(centre + (v.co - centre) * 0.8 + push) for v in ring]
         for j in range(count):
             quad = (ring[j], ring[(j + 1) % count], inner[(j + 1) % count], inner[j])
             bm.faces.new(quad if flip else quad[::-1])
         bm.faces.new(inner if flip else inner[::-1])
-    # glass: side windows are the belt-to-rail band; screens are the top bands on the sloping stations
-    def glass(i, j):
-        mirror = count - 1 - j
-        for column in (j, mirror):
+
+    def paint_slot(i, j, slot):
+        for column in (j, count - 2 - j):
             if (i, column) in faces:
-                faces[(i, column)].material_index = 1
+                faces[(i, column)].material_index = slot
+
     last = len(rings) - 2
     for i in range(len(rings) - 1):  # black sills, and deeper black on the bumper bottoms
-        for j in ((1, 2) if i in (0, 1, last - 1, last) else (1,)):
-            for column in (j, count - 1 - j):
-                faces[(i, column)].material_index = 2
-    for i in (4, 6):
-        glass(i, 4)
-    for i in (1, 2, 7, 8):
-        for j in (5, 6):
-            glass(i, j)
+        for j in ((1, 2) if i in (0, 1, last - 1, last) else (2,)):
+            paint_slot(i, j, 2)
+    for i in (5, 7):  # door glass: the band between the belt and the roof rail
+        paint_slot(i, 8, 1)
+    paint_slot(6, 8, 2)  # black B pillar
+    for i in (2, 3, 9):  # back window and windscreen: the top bands on the sloping stations
+        for j in (10, 11):
+            paint_slot(i, j, 1)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     crease = bm.edges.layers.float.new("crease_edge")
     for i in range(len(rings) - 1):
-        for j in (3, 4, 5, count - 3, count - 4, count - 5):
-            edge = bm.edges.get((rings[i][j], rings[i + 1][j]))
-            if edge is not None:
-                edge[crease] = 0.8 if j in (4, count - 4) else 0.45
+        for j, amount in ((3, 0.5), (7, 0.6), (8, 0.4), (10, 0.45)):
+            for column in (j, count - j):
+                edge = bm.edges.get((rings[i][column % count], rings[i + 1][column % count]))
+                if edge is not None:
+                    edge[crease] = amount
     bm.normal_update()
     return bm
 
@@ -488,7 +496,7 @@ def build(spec, levels, out_name):
 
 def main():
     spec = read_spec()
-    for levels, name in ((3, "hatchback.glb"), (2, "hatchback_traffic.glb")):
+    for levels, name in ((2, "hatchback.glb"), (1, "hatchback_traffic.glb")):
         print("REPORT", build(spec, levels, name))
 
 

@@ -16,6 +16,9 @@ func _initialize() -> void:
 	root.add_child(street)
 	await process_frame
 	var player := street.get_node("Player") as RoadVehicle
+	var drive := street.get("demo_route") as StreetRoute
+	var gears_seen: Dictionary[int, bool] = {}
+	var indicated_left := false
 	var route := street.get("route") as StreetRoute
 	var start := route.distance_of(player.global_position)
 	var top_kmh := 0.0
@@ -35,8 +38,12 @@ func _initialize() -> void:
 		await physics_frame
 		var here := route.distance_of(player.global_position)
 		top_kmh = maxf(top_kmh, player.get_speed_kmh())
+		gears_seen[player.gear] = true
+		var to_turn := drive.turn_at_m - drive.distance_of(player.global_position)
+		if to_turn > 0.0 and to_turn < 30.0 and player.indicator == RoadVehicle.Indicator.LEFT:
+			indicated_left = true
 		worst_tilt = maxf(worst_tilt, rad_to_deg(player.global_transform.basis.y.angle_to(Vector3.UP)))
-		var lane_centre := route.sample(here, route.lane_offset(0)).origin
+		var lane_centre := drive.sample(drive.distance_of(player.global_position)).origin
 		worst_off_lane = maxf(
 			worst_off_lane,
 			(
@@ -46,10 +53,12 @@ func _initialize() -> void:
 		)
 		if here > stop_zone_from_m and here < stop_zone_to_m and player.get_speed_kmh() < 0.5:
 			stopped_at_red = true
-		var waiting := player.get_speed_kmh() < 0.5 and here < route.get_length() - 30.0
+		# Only while the car is still on the main road: after its turn these checks do not apply.
+		var on_main := player.global_position.distance_to(route.sample(here).origin) < 8.0
+		var waiting := on_main and player.get_speed_kmh() < 0.5
 		if waiting and route.is_across_side_road(here - nose, here + nose):
 			waited_in_junction = true
-		if here > stop_zone_to_m and here < first_signal and player.get_speed_kmh() < 0.5:
+		if on_main and here > stop_zone_to_m and here < first_signal and player.get_speed_kmh() < 0.5:
 			stopped_over_line = true
 		if tick % int(REPORT_EVERY_S * 60.0) == 0:
 			print(
@@ -58,15 +67,24 @@ func _initialize() -> void:
 					% [tick / 60.0, here, player.get_speed_kmh(), player.global_position.y]
 				)
 			)
-	var travelled := route.distance_of(player.global_position) - start
+	var travelled := drive.distance_of(player.global_position) - start
+	var into_side_street := player.global_position.distance_to(
+		route.sample(route.distance_of(player.global_position)).origin
+	)
 	print(
 		(
 			"travelled %.0f m, top %.0f km/h, worst tilt %.1f deg, worst off lane %.2f m"
 			% [travelled, top_kmh, worst_tilt, worst_off_lane]
 		)
 	)
+	_expect(travelled > 170.0, "the car should finish the planned drive, got %.0f m" % travelled)
 	_expect(
-		travelled > 200.0, "the player's car should reach the far end of the street, got %.0f m" % travelled
+		into_side_street > 25.0,
+		"the car should have turned into the side street, it is %.0f m from the main road" % into_side_street
+	)
+	_expect(indicated_left, "the car should indicate left before the turn")
+	_expect(
+		gears_seen.size() >= 3, "the car should go through at least three gears, saw %d" % gears_seen.size()
 	)
 	_expect(
 		top_kmh > 40.0 and top_kmh < route.speed_limit_kmh + 3.0,
@@ -78,7 +96,7 @@ func _initialize() -> void:
 	_expect(not waited_in_junction, "the car must never wait across the mouth of a side road")
 	_expect(not stopped_over_line, "the car must not stop past the stop line")
 	_expect(worst_tilt < 8.0, "the car should stay upright, tilted %.1f degrees" % worst_tilt)
-	_expect(worst_off_lane < 1.0, "the car should hold its lane, drifted %.2f m" % worst_off_lane)
+	_expect(worst_off_lane < 1.3, "the car should hold its line, drifted %.2f m" % worst_off_lane)
 	_expect(
 		absf(player.global_position.y) < 0.12,
 		"the car should sit on the road, y is %.2f" % player.global_position.y

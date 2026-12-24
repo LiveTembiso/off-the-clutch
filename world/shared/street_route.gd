@@ -6,6 +6,14 @@ extends Resource
 @export var display_name: String = ""
 @export var credit: String = ""
 @export var centre_line: PackedVector3Array = PackedVector3Array()
+## True when centre_line is the exact line to drive on (a planned drive with turns), not a road's middle.
+@export var centre_line_is_path: bool = false
+## For a planned drive: where its turn begins, how long the bend is, which way, and the street it enters.
+## turn_at_m is -1 when the drive has no turn.
+@export var turn_at_m: float = -1.0
+@export var turn_length_m: float = 0.0
+@export var turn_is_left: bool = true
+@export var turn_into_name: String = ""
 @export_range(2.5, 4.0, 0.05) var lane_width_m: float = 3.2
 @export_range(1, 4) var lanes_each_way: int = 2
 @export_range(20.0, 120.0, 10.0) var speed_limit_kmh: float = 60.0
@@ -67,6 +75,8 @@ func distance_of(point: Vector3) -> float:
 
 ## Lane centre offset for sample(). Lane 0 is next to the kerb, the highest lane is by the centre line.
 func lane_offset(lane: int, against_flow: bool = false) -> float:
+	if centre_line_is_path:
+		return 0.0
 	var from_centre := (float(lanes_each_way - lane) - 0.5) * lane_width_m
 	return -from_centre if against_flow else from_centre
 
