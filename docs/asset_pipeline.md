@@ -77,6 +77,10 @@ They need `pip install bpy shapely mapbox_earcut opencv-python numpy`.
 The `.blend` files these scripts save into `source_assets/blender/` are not committed; run the script to get one.
 Hand-made `.blend` files are committed as usual.
 
+Road paint in `tools/build_street.py` and signal posts in the street scene are placed from `docs/road_rules.md`.
+Where the map has no building beside the main road, the builder fills the gap with an invented one so the
+street has a continuous wall; those are named `infill…` in the script and are not real buildings.
+
 Known gaps in the one-street test, to close in later steps: the ground is flat, lighting is not baked yet,
 building heights and colours are guessed where OpenStreetMap has none, the mountain is a painted backdrop,
 and the hatchback has dark windows and no cockpit.

@@ -23,8 +23,8 @@ func _initialize() -> void:
 	var stopped_over_line := false
 	var first_signal: float = route.signal_distances_m[0]
 	var stop_zone_from_m := first_signal - 25.0
-	# The stop line is 4 m before the crossing; the nose (half the car) must stay behind it.
-	var stop_zone_to_m := first_signal - 4.0 - player.spec.length_m * 0.5
+	# The stop line is 4.5 m before the middle of the crossing; the nose (half the car) must stay behind it.
+	var stop_zone_to_m := first_signal - 4.5 - player.spec.length_m * 0.5
 	var worst_tilt := 0.0
 	var worst_off_lane := 0.0
 	var ticks := int(SECONDS * 60.0)

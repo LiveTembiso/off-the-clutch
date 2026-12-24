@@ -38,6 +38,7 @@ def read_spec():
 def material(name, color, rough=0.5, metallic=0.0, emission=None, image=None):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
+    mat.use_backface_culling = name in ("Paint", "Glass")  # the shell is one-sided; thin panels are not
     bsdf = mat.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
     bsdf.inputs["Roughness"].default_value = rough
@@ -156,12 +157,13 @@ def body_cage(spec):
     for i in (1, 2, 7, 8):
         for j in (5, 6):
             glass(i, j)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     crease = bm.edges.layers.float.new("crease_edge")
     for i in range(len(rings) - 1):
         for j in (3, 4, 5, count - 3, count - 4, count - 5):
             edge = bm.edges.get((rings[i][j], rings[i + 1][j]))
             if edge is not None:
-                edge[crease] = 0.55 if j in (4, count - 4) else 0.35
+                edge[crease] = 0.8 if j in (4, count - 4) else 0.45
     bm.normal_update()
     return bm
 

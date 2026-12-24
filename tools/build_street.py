@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import sys
 
 import bpy  # isort: skip  (bmesh only exists once bpy is loaded)
 import bmesh
@@ -22,6 +23,9 @@ import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import road_rules as rules  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "source_assets", "osm", "somerset_road.json")
@@ -39,6 +43,8 @@ GROUND_FLOOR_M = 3.6
 PARAPET_M = 0.6
 VERANDA_M = 2.4
 KERB_TOP_M = 0.3
+MAIN_KERB_EXTRA_M = 0.35  # channel between the outer lane and the kerb face
+PAVEMENT_M = 3.4  # kerb to shopfront where the game fills a gap in the street wall
 BRICK_TILE_M = 2.0
 BACKDROP_M = 2400.0  # the mountain backdrop stands this far away, scaled to look right from the road
 SPEED_SIGNS_M = (165.0,)
@@ -48,6 +54,7 @@ END_STOP_BACK_M = 9.0  # stop line before the junction at the far end
 def material(name, image=None, color=(0.8, 0.8, 0.8), rough=0.9, emission=None, cutout=False, metallic=0.0):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
+    mat.use_backface_culling = not cutout  # one-sided unless it is foliage
     bsdf = mat.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Roughness"].default_value = rough
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
@@ -241,7 +248,7 @@ def main():
         shape = LineString(road["line"])
         if not shape.intersects(region):
             continue
-        width = road["width"] + (0.7 if road["main"] else 0.4)
+        width = road["width"] + (MAIN_KERB_EXTRA_M * 2 if road["main"] else 0.4)
         road_parts.append(shape.buffer(width / 2, cap_style=2, join_style=1))
     roads = unary_union(road_parts).buffer(1.2).buffer(-1.2).intersection(region)
     paving = region.difference(roads)
@@ -276,41 +283,73 @@ def main():
     far.flat_polygon(Point(0, 0).buffer(BACKDROP_M * 1.1, 24).difference(region.buffer(-0.5)), -0.02)
     far.finish()
 
-    # --- road paint (South African: white centre and lane lines, yellow left edge lines) ----
+    # --- road paint, from docs/road_rules.md (numbers in tools/road_rules.py) -----------------------
     stops = [s["at"] for s in data["signals"]]
     stop_s = sorted({round(LineString(data["main_line"]).project(Point(p)), 1) for p in stops})
-    stop_s = [s for s in stop_s if 20.0 < s < line.length - 20.0] + [round(line.length - END_STOP_BACK_M, 1)]
-    crossing_s = [s for s in stop_s if s < line.length - 30.0]
+    crossing_s = [s for s in stop_s if 20.0 < s < line.length - 20.0]
+    junction_stop_s = round(line.length - END_STOP_BACK_M, 1)
+    stop_s = crossing_s + [junction_stop_s]
     paint = Builder("Markings", [white, yellow])
     half = lane * 2
-    gaps = [(s - 7.0, s + 7.0) for s in crossing_s]
+    edge = half + MAIN_KERB_EXTRA_M  # kerb face, measured from the centre line
+    crossing_half = rules.CROSSING_WIDTH_M / 2
+    stop_back = crossing_half + rules.STOP_BEFORE_CROSSING_MIDBLOCK_M  # crossing centre to stop line centre
 
-    def clear(s0, s1):
-        return all(s1 < a or s0 > b for a, b in gaps)
+    def spans(blocked, start=0.0, end=None):
+        """The stretches of road left over once the blocked (from, to) pairs are taken out."""
+        out, at = [], start
+        for a, b in sorted(blocked):
+            if a > at:
+                out.append((at, min(a, end or line.length)))
+            at = max(at, b)
+        if at < (end or line.length):
+            out.append((at, end or line.length))
+        return [(a, b) for a, b in out if b - a > 0.2]
 
-    s = 2.0
-    while s < line.length - 2.0:
-        if clear(s, s + 3.0):
-            for offset in (-lane, lane):
-                line.strip(paint, s, s + 3.0, offset, 0.1)
-        s += 9.0
-    spans, start = [], 0.0
-    for a, b in gaps:
-        spans.append((start, a))
-        start = b
-    spans.append((start, line.length))
-    for a, b in spans:
-        for offset in (-0.1, 0.1):
-            line.strip(paint, a, b, offset, 0.1)
-        for offset in (-half + 0.15, half - 0.15):
-            line.strip(paint, a, b, offset, 0.1, slot=1)
-    for s in crossing_s:  # signalled pedestrian crossing: two lines across, stop lines before it
-        for ds in (-2.0, 2.0):
-            line.strip(paint, s + ds - 0.15, s + ds + 0.15, 0.0, half * 2 - 0.6)
-        line.strip(paint, s - 4.2, s - 3.8, half / 2, half - 0.3)
-        line.strip(paint, s + 3.8, s + 4.2, -half / 2, half - 0.3)
-    end = line.length - END_STOP_BACK_M
-    line.strip(paint, end - 0.2, end + 0.2, half / 2, half - 0.3)
+    def dashes(a, b, offset, width, pattern):
+        stroke, gap = pattern
+        s = a
+        while s + stroke <= b:
+            line.strip(paint, s, s + stroke, offset, width)
+            s += stroke + gap
+
+    # nothing is painted through a crossing, between its two stop lines
+    boxes = [(c - stop_back, c + stop_back) for c in crossing_s] + [(junction_stop_s, line.length)]
+    # RM1 no overtaking line: solid for 27 m before every stop line, in both directions
+    solid = [(c - stop_back - rules.NO_OVERTAKING_BEFORE_STOP_M, c - stop_back) for c in crossing_s]
+    solid += [(c + stop_back, c + stop_back + rules.NO_OVERTAKING_BEFORE_STOP_M) for c in crossing_s]
+    solid.append((junction_stop_s - rules.NO_OVERTAKING_BEFORE_STOP_M, junction_stop_s))
+    solid.append((0.0, rules.NO_OVERTAKING_BEFORE_STOP_M))  # the signalled junction this stretch starts at
+    for a, b in solid:
+        line.strip(paint, max(a, 0.0), min(b, line.length), 0.0, rules.LINE_M)
+    # WM3 dividing line between the opposing directions (multi-lane form), where it is not solid
+    for a, b in spans(boxes + solid):
+        dashes(a, b, 0.0, rules.MULTI_LANE_DIVIDING_M, rules.DIVIDING_MULTI_LANE)
+    # GM1 lane lines between lanes going the same way
+    for a, b in spans(boxes):
+        for offset in (-lane, lane):
+            dashes(a, b, offset, rules.LINE_M, rules.LANE_LINE_URBAN)
+    # RM4.1 yellow left edge line, 150 mm in from the kerb, left out across side-road mouths
+    for side in (1, -1):
+        mouths, s = [], 0.0
+        while s < line.length:
+            if roads.contains(Point(line.at(s, side * (edge + 1.2)))):
+                mouths.append((s - 0.5, s + 1.0))
+            s += 0.5
+        offset = side * (edge - rules.EDGE_LINE_FROM_EDGE_M - rules.LINE_M / 2)
+        for a, b in spans(boxes + mouths):
+            line.strip(paint, a, b, offset, rules.LINE_M, slot=1)
+    # RTM3 crossing lines and RTM1 stop lines; a stop line covers its own approach only
+    approach_mid, approach_w = (edge + rules.LINE_M / 2) / 2, edge - rules.LINE_M / 2
+    for c in crossing_s:
+        for ds in (-crossing_half, crossing_half):
+            line.strip(paint, c + ds - rules.CROSSING_LINE_M / 2, c + ds + rules.CROSSING_LINE_M / 2, 0.0, edge * 2)
+        line.strip(paint, c - stop_back - rules.STOP_LINE_M / 2, c - stop_back + rules.STOP_LINE_M / 2,
+                   approach_mid, approach_w)
+        line.strip(paint, c + stop_back - rules.STOP_LINE_M / 2, c + stop_back + rules.STOP_LINE_M / 2,
+                   -approach_mid, approach_w)
+    line.strip(paint, junction_stop_s - rules.STOP_LINE_M / 2, junction_stop_s + rules.STOP_LINE_M / 2,
+               approach_mid, approach_w)
     paint.finish()
 
     # --- buildings: coloured plaster, a shop floor, upper floors, parapet, and verandas on the main road --
@@ -322,11 +361,14 @@ def main():
     roof = material("Roof", "roof.png", rough=0.95)
     rail = material("Railing", color=(0.08, 0.08, 0.09), rough=0.5, metallic=0.6)
     build = Builder("Buildings-col", upper + ground + [trim, roof])
-    extras = Builder("Verandas", [trim, rail, roof])
+    awnings = [material(f"Awning{i}", color=c, rough=0.9) for i, c in
+               enumerate([(0.12, 0.25, 0.2), (0.45, 0.1, 0.09), (0.1, 0.16, 0.3)])]
+    extras = Builder("Verandas", [trim, rail, roof] + awnings)
     trim_slot, roof_slot = len(names) * 2, len(names) * 2 + 1
     keep_clear = roads.buffer(1.5)
     main_shape = LineString(data["main_line"])
     footprints, veranda_shapes = [], []
+    lots = []  # (footprint, key, floors given by the map or 0)
     for b in data["buildings"]:
         if len(b["ring"]) < 3:
             continue
@@ -335,46 +377,76 @@ def main():
             continue
         for poly in polygons(shape.difference(keep_clear)):
             poly = orient(poly.simplify(0.25), 1.0)
-            if poly.area < 12.0:
-                continue
-            floors = b["levels"] or pick(b["id"], [2, 2, 2, 3, 3, 3, 4])
-            floors = max(2, min(floors, 6))
-            colour = pick(str(b["id"]) + "c", weighted)
-            z_ground, z_first = KERB_M, KERB_M + GROUND_FLOOR_M
-            z_top = z_first + (floors - 1) * FLOOR_M
-            footprints.append(poly)
-            for ring in [poly.exterior] + list(poly.interiors):
-                pts = list(ring.coords)
-                for a, c in zip(pts, pts[1:]):
-                    length = math.dist(a, c)
-                    if length < 0.05:
-                        continue
-                    bays = max(1, round(length / FACADE_W)) if length > 3.0 else length / FACADE_W
-                    build.panel(a, c, z_ground, z_first, len(names) + colour, 0, bays, 0, 1)
-                    build.panel(a, c, z_first, z_top, colour, 0, bays, 0, (floors - 1) / 2)
-                    build.panel(a, c, z_top, z_top + PARAPET_M, trim_slot, 0, 1, 0, 1)
-                    # veranda where a long wall faces the main road
-                    mid = Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
-                    to_road = main_shape.distance(mid) - half
-                    near = main_shape.interpolate(main_shape.project(mid))
-                    out = np.array([c[1] - a[1], -(c[0] - a[0])]) / length
-                    towards = np.array([near.x - mid.x, near.y - mid.y])
-                    facing = float(out @ towards) / max(np.linalg.norm(towards), 0.01)
-                    depth = min(VERANDA_M, to_road - 0.7)
-                    if length >= 6.0 and facing > 0.75 and 1.4 <= depth and to_road < 9.0:
-                        deck = z_first - 0.12
-                        extras.prism(a, c, depth, deck - 0.14, deck, 0)
-                        edge_a, edge_c = np.array(a) + out * (depth - 0.12), np.array(c) + out * (depth - 0.12)
-                        posts = max(2, round(length / 3.0) + 1)
-                        for i in range(posts):
-                            p = edge_a + (edge_c - edge_a) * i / (posts - 1)
-                            along = (edge_c - edge_a) / length * 0.06
-                            extras.prism(p - along, p + along, 0.12, z_ground, deck - 0.14, 0)
-                            extras.prism(p - along * 0.4, p + along * 0.4, 0.05, deck, deck + 1.0, 1)
-                        for z in (deck + 0.5, deck + 0.98):
-                            extras.prism(edge_a, edge_c, 0.04, z, z + 0.04, 1)
-                        veranda_shapes.append(LineString([a, c]).buffer(depth + 0.3, cap_style=2))
-            build.flat_polygon(poly, z_top + 0.05, slot=roof_slot, tile=8.0)
+            if poly.area >= 12.0:
+                lots.append((poly, b["id"], b["levels"]))
+    # Fill gaps in the street wall along the main road. These buildings are invented, not mapped.
+    taken = unary_union([lot[0] for lot in lots]).buffer(1.5)
+    blocked = roads.buffer(2.0)
+    front = edge + PAVEMENT_M
+    for side in (1, -1):
+        s, n = 4.0, 0
+        while s < line.length - 12.0:
+            width = pick((side, n, "w"), [8.0, 9.5, 11.0, 12.5])
+            depth = pick((side, n, "d"), [9.0, 11.0, 13.0])
+            corners = [line.at(s, side * front), line.at(s + width, side * front),
+                       line.at(s + width, side * (front + depth)), line.at(s, side * (front + depth))]
+            lot = orient(Polygon(corners).buffer(0), 1.0)
+            n += 1
+            if lot.is_valid and not lot.intersects(taken) and not lot.intersects(blocked):
+                lots.append((lot, f"infill{side}{n}", 0))
+                s += width
+            else:
+                s += 2.0
+    for poly, key, levels in lots:
+        floors = levels or pick(key, [2, 2, 2, 3, 3, 3, 4])
+        floors = max(2, min(floors, 6))
+        colour = pick(str(key) + "c", weighted)
+        z_ground, z_first = KERB_M, KERB_M + GROUND_FLOOR_M
+        z_top = z_first + (floors - 1) * FLOOR_M
+        footprints.append(poly)
+        for ring in [poly.exterior] + list(poly.interiors):
+            pts = list(ring.coords)
+            for a, c in zip(pts, pts[1:]):
+                length = math.dist(a, c)
+                if length < 0.05:
+                    continue
+                bays = max(1, round(length / FACADE_W)) if length > 3.0 else length / FACADE_W
+                build.panel(a, c, z_ground, z_first, len(names) + colour, 0, bays, 0, 1)
+                build.panel(a, c, z_first, z_top, colour, 0, bays, 0, (floors - 1) / 2)
+                build.panel(a, c, z_top, z_top + PARAPET_M, trim_slot, 0, 1, 0, 1)
+                # veranda where a long wall faces the main road
+                mid = Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+                to_road = main_shape.distance(mid) - edge
+                near = main_shape.interpolate(main_shape.project(mid))
+                out = np.array([c[1] - a[1], -(c[0] - a[0])]) / length
+                towards = np.array([near.x - mid.x, near.y - mid.y])
+                facing = float(out @ towards) / max(np.linalg.norm(towards), 0.01)
+                depth = min(VERANDA_M, to_road - 0.9)
+                wants = pick(str(key) + "v", [True, True, False])
+                if wants and length >= 6.0 and facing > 0.75 and 1.4 <= depth and to_road < 9.0:
+                    deck = z_first - 0.12
+                    extras.prism(a, c, depth, deck - 0.14, deck, 0)
+                    edge_a, edge_c = np.array(a) + out * (depth - 0.12), np.array(c) + out * (depth - 0.12)
+                    posts = max(2, round(length / 3.0) + 1)
+                    for i in range(posts):
+                        p = edge_a + (edge_c - edge_a) * i / (posts - 1)
+                        along = (edge_c - edge_a) / length * 0.06
+                        extras.prism(p - along, p + along, 0.12, z_ground, deck - 0.14, 0)
+                        extras.prism(p - along * 0.4, p + along * 0.4, 0.05, deck, deck + 1.0, 1)
+                    for z in (deck + 0.5, deck + 0.98):
+                        extras.prism(edge_a, edge_c, 0.04, z, z + 0.04, 1)
+                    veranda_shapes.append(LineString([a, c]).buffer(depth + 0.3, cap_style=2))
+                elif not wants and length >= 4.0 and facing > 0.75 and to_road < 9.0:
+                    # a shop awning instead of a veranda
+                    reach = min(1.5, to_road - 1.0)
+                    if reach > 0.6:
+                        awn_a, awn_c = np.array(a) + out * reach, np.array(c) + out * reach
+                        tint = pick(str(key) + "a", [3, 4, 5])
+                        extras.face([(a[0], a[1], z_first - 0.35), (c[0], c[1], z_first - 0.35),
+                                     (awn_c[0], awn_c[1], z_first - 0.95), (awn_a[0], awn_a[1], z_first - 0.95)][::-1],
+                                    [(0, 0), (1, 0), (1, 1), (0, 1)], tint)
+                        extras.panel(tuple(awn_a), tuple(awn_c), z_first - 1.15, z_first - 0.95, tint, 0, 1, 0, 1)
+        build.flat_polygon(poly, z_top + 0.05, slot=roof_slot, tile=8.0)
     build.finish()
     extras.finish()
     built = unary_union(footprints + veranda_shapes).buffer(0.8)
@@ -460,7 +532,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
     bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format="GLB", export_apply=True, export_yup=True)
     tris = sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.data.polygons)
-    print(json.dumps({"glb": os.path.relpath(OUT_GLB, ROOT), "triangles": tris, "stop_lines_m": stop_s,
+    print(json.dumps({"glb": os.path.relpath(OUT_GLB, ROOT), "triangles": tris, "stop_lines_m": stop_s, "buildings_invented": sum(1 for lot in lots if str(lot[1]).startswith("infill")),
                       "buildings": len(footprints), "size_mb": round(os.path.getsize(OUT_GLB) / 1e6, 2)}))
 
 

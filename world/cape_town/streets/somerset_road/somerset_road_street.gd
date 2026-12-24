@@ -3,6 +3,8 @@ extends Node3D
 ## Run with "-- --demo" after the scene path and the player's car drives itself (used to record clips).
 
 const DEMO_FLAG := "--demo"
+## "--start-m=285" puts the player's car that far along the street, to look at one spot.
+const START_FLAG := "--start-m="
 
 @export var route: StreetRoute
 @export var player_scene: PackedScene
@@ -15,8 +17,16 @@ const DEMO_FLAG := "--demo"
 @export_range(2.0, 6.0, 0.5) var amber_s: float = 3.0
 @export_range(2.0, 60.0, 0.5) var red_s: float = 7.0
 @export_range(0.0, 60.0, 0.5) var junction_offset_s: float = 6.0
-@export_range(1.0, 10.0, 0.1) var stop_line_back_m: float = 4.0
-@export_range(0.3, 3.0, 0.1) var pole_from_kerb_m: float = 0.9
+## Middle of a crossing to its stop line: half the 3 m crossing plus the 3 m the rules ask for.
+@export_range(1.0, 10.0, 0.1) var stop_line_back_m: float = 4.5
+## Far-side faces stand this far past the middle of the crossing: 7 m beyond the stop line (6 m is the least).
+@export_range(1.5, 12.0, 0.1) var far_face_past_crossing_m: float = 2.5
+@export_range(6.0, 30.0, 0.5) var junction_far_face_m: float = 14.0
+@export_range(0.0, 1.0, 0.05) var kerb_from_lane_m: float = 0.35
+## Posts stand at least 0.5 m back from the road edge.
+@export_range(0.5, 2.0, 0.05) var post_from_kerb_m: float = 0.7
+@export_range(0.0, 0.3, 0.01) var pavement_height_m: float = 0.15
+@export_range(2.0, 3.0, 0.05) var pedestrian_head_height_m: float = 2.45
 @export_range(1.0, 6.0, 0.1) var amber_stop_decel_ms2: float = 3.5
 @export_range(10.0, 60.0, 1.0) var junction_within_m: float = 30.0
 
@@ -44,6 +54,9 @@ func _ready() -> void:
 	_make_leaves_cut_out()
 	_build_signals()
 	demo = demo or DEMO_FLAG in OS.get_cmdline_user_args()
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(START_FLAG):
+			player_start_m = argument.trim_prefix(START_FLAG).to_float()
 	var player := _spawn(player_scene, player_start_m, 0, false, Color(0, 0, 0, 0))
 	player.name = "Player"
 	if demo:
@@ -114,32 +127,54 @@ func _add_traffic_driver(vehicle: RoadVehicle, lane: int, against_flow: bool, cr
 	vehicle.add_child(driver)
 
 
+## Signal posts by the rules in docs/road_rules.md: for each approach two faces beyond the stop line,
+## one on each side of the road, and one at the stop line on the left.
 func _build_signals() -> void:
-	var half_road := route.lane_width_m * float(route.lanes_each_way)
+	var post := route.lane_width_m * float(route.lanes_each_way) + kerb_from_lane_m + post_from_kerb_m
 	var length := route.get_length()
 	for at_m: float in route.signal_distances_m:
 		var junction := length - at_m < junction_within_m
 		var lights: Array[TrafficLight] = []
-		var back := 0.0 if junction else stop_line_back_m
-		lights.append(_add_light(route.sample(at_m - back, half_road + pole_from_kerb_m)))
-		if not junction:
-			lights.append(_add_light(route.sample(at_m + back, -(half_road + pole_from_kerb_m), true)))
-		_signals.append(
-			{
-				"at": at_m,
-				"junction": junction,
-				"lights": lights,
-				"offset": junction_offset_s if junction else 0.0
-			}
+		var walkers: Array[TrafficLight] = []
+		if junction:
+			# at_m is the stop line itself
+			lights.append(_add_light(route.sample(at_m, post), PI))
+			lights.append(_add_light(route.sample(at_m + junction_far_face_m, post), PI))
+			lights.append(_add_light(route.sample(at_m + junction_far_face_m, -post), PI))
+		else:
+			# at_m is the middle of the pedestrian crossing
+			for way: float in [1.0, -1.0]:
+				var turn := PI if way > 0.0 else 0.0
+				lights.append(_add_light(route.sample(at_m - way * stop_line_back_m, way * post), turn))
+				lights.append(
+					_add_light(route.sample(at_m + way * far_face_past_crossing_m, way * post), turn)
+				)
+				lights.append(
+					_add_light(route.sample(at_m + way * far_face_past_crossing_m, -way * post), turn)
+				)
+				walkers.append(_add_light(route.sample(at_m, way * (post + 0.5)), -way * PI * 0.5, true))
+		(
+			_signals
+			. append(
+				{
+					"at": at_m,
+					"junction": junction,
+					"lights": lights,
+					"walkers": walkers,
+					"offset": junction_offset_s if junction else 0.0,
+				}
+			)
 		)
 
 
-func _add_light(facing_travel: Transform3D) -> TrafficLight:
+func _add_light(place: Transform3D, turn: float, pedestrian: bool = false) -> TrafficLight:
 	var light := TrafficLight.new()
+	light.pedestrian = pedestrian
+	if pedestrian:
+		light.head_height_m = pedestrian_head_height_m
 	add_child(light)
-	# Lamps face the drivers coming towards the line.
-	light.global_transform = facing_travel.rotated_local(Vector3.UP, PI)
-	light.position.y = 0.15
+	light.global_transform = place.rotated_local(Vector3.UP, turn)
+	light.position.y = pavement_height_m
 	return light
 
 
@@ -158,3 +193,6 @@ func _update_signals() -> void:
 		var state := _state_at(entry["offset"])
 		for light: TrafficLight in entry["lights"]:
 			light.state = state
+		var walk := TrafficLight.State.GREEN if state == TrafficLight.State.RED else TrafficLight.State.RED
+		for light: TrafficLight in entry["walkers"]:
+			light.state = walk

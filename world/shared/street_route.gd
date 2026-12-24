@@ -24,13 +24,14 @@ func get_length() -> float:
 ## left of the direction of increasing distance (South African traffic keeps left).
 ## Set against_flow for traffic coming the other way: the result then faces backwards.
 func sample(distance_m: float, offset_left_m: float = 0.0, against_flow: bool = false) -> Transform3D:
-	var remaining := clampf(distance_m, 0.0, get_length())
+	# Distances past either end carry on in a straight line, so things can stand just beyond the stretch.
+	var remaining := distance_m
 	var last := centre_line.size() - 2
 	for i: int in centre_line.size() - 1:
 		var a := centre_line[i]
 		var b := centre_line[i + 1]
 		var segment := a.distance_to(b)
-		if remaining <= segment or i == last:
+		if remaining <= segment or i == last:  # the first segment also takes negative distances
 			var forward := (b - a).normalized()
 			var left := Vector3(forward.z, 0.0, -forward.x)
 			var origin := a + forward * remaining + left * offset_left_m

@@ -23,6 +23,8 @@ gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint 
   that only one of them supports without a fallback.
 - Vehicles are built from their `VehicleSpec` (real metres and kilograms). Never eyeball proportions.
 - One unit is one metre. Y is up. Vehicles face -Z.
+- Road markings and traffic signals follow `docs/road_rules.md` (taken from the official SARTSM manual).
+  Never draw a marking or place a signal from memory; read the numbers from `tools/road_rules.py`.
 - South African roads: drive on the left, right-hand-drive cars, speeds in km/h, K53 rules.
 - Text shown to players is plain South African English. Product decisions live in the claude.ai
   project doc "off-the-clutch-scope"; the screen designs live in the "Off the Clutch game design" canvas.
