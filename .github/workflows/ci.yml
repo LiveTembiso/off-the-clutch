@@ -17,8 +17,8 @@ jobs:
       - name: Check GDScript style
         run: |
           pip install "gdtoolkit==4.*"
-          gdformat --check --line-length 110 $(git ls-files '*.gd')
-          gdlint $(git ls-files '*.gd')
+          gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude')
+          gdlint $(git ls-files '*.gd' ':!.claude')
 
       - name: Download Godot
         run: |

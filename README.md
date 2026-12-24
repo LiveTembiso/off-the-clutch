@@ -14,7 +14,7 @@ Built with **Godot 4.8** from one project for the web, Android and iOS.
 ```sh
 godot --headless --import
 godot --headless --script res://tests/run_checks.gd
-pip install "gdtoolkit==4.*" && gdformat --check --line-length 110 $(git ls-files '*.gd') && gdlint $(git ls-files '*.gd')
+pip install "gdtoolkit==4.*" && gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint $(git ls-files '*.gd' ':!.claude')
 ```
 
 The same three steps run on every push (`.github/workflows/ci.yml`).

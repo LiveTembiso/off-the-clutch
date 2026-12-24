@@ -10,7 +10,7 @@ Run all three and fix what they report:
 ```sh
 godot --headless --import
 godot --headless --script res://tests/run_checks.gd
-gdformat --check --line-length 110 $(git ls-files '*.gd') && gdlint $(git ls-files '*.gd')
+gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint $(git ls-files '*.gd' ':!.claude')
 ```
 
 ## Rules
@@ -26,3 +26,6 @@ gdformat --check --line-length 110 $(git ls-files '*.gd') && gdlint $(git ls-fil
 - Text shown to players is plain South African English. Product decisions live in the claude.ai
   project doc "off-the-clutch-scope"; the screen designs live in the "Off the Clutch game design" canvas.
 - Never commit export credentials, keystores or signing files.
+- `.claude/skills/` holds third-party agent skills (sources and licences in
+  `.claude/skills/THIRD_PARTY.md`). They are reference material; where one disagrees with this file or
+  `docs/`, this repository's rules win. Their scripts are not part of the game and are not linted.
