@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vehicles/common/road_vehicle.gd" id="1_vehicle"]
+[ext_resource type="Resource" path="res://vehicles/hatchback/hatchback_spec.tres" id="2_spec"]
+[ext_resource type="PackedScene" path="res://vehicles/hatchback/hatchback_traffic.glb" id="3_model"]
+
+[node name="HatchbackTraffic" type="VehicleBody3D"]
+script = ExtResource("1_vehicle")
+spec = ExtResource("2_spec")
+model_scene = ExtResource("3_model")

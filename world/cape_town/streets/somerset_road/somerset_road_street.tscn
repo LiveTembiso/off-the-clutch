@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/cape_town/streets/somerset_road/somerset_road_street.gd" id="1_street"]
+[ext_resource type="PackedScene" path="res://world/cape_town/streets/somerset_road/somerset_road.glb" id="2_model"]
+[ext_resource type="Resource" path="res://data/routes/somerset_road.tres" id="3_route"]
+[ext_resource type="PackedScene" path="res://vehicles/hatchback/hatchback.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://vehicles/hatchback/hatchback_traffic.tscn" id="5_traffic"]
+[ext_resource type="Script" path="res://player/cameras/chase_camera.gd" id="6_camera"]
+[ext_resource type="Script" path="res://ui/hud/drive_hud.gd" id="7_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
+sky_top_color = Color(0.2, 0.42, 0.78, 1)
+sky_horizon_color = Color(0.66, 0.78, 0.9, 1)
+ground_bottom_color = Color(0.3, 0.3, 0.3, 1)
+ground_horizon_color = Color(0.66, 0.78, 0.9, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("ProceduralSkyMaterial_day")
+
+[sub_resource type="Environment" id="Environment_day"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.69, 0.75, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 2
+
+[node name="SomersetRoadStreet" type="Node3D"]
+script = ExtResource("1_street")
+route = ExtResource("3_route")
+player_scene = ExtResource("4_player")
+traffic_scene = ExtResource("5_traffic")
+
+[node name="Street" parent="." instance=ExtResource("2_model")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+unique_name_in_owner = true
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.05
+shadow_enabled = true
+directional_shadow_max_distance = 140.0
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+current = true
+fov = 62.0
+far = 900.0
+script = ExtResource("6_camera")
+
+[node name="DriveHud" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+script = ExtResource("7_hud")
+route = ExtResource("3_route")

@@ -7,17 +7,21 @@ Built with **Godot 4.8** from one project for the web, Android and iOS.
 
 1. Install [Godot 4.8 (standard build)](https://godotengine.org/download).
 2. Open this folder in Godot: **Import**, pick `project.godot`.
-3. Press **F5**.
+3. Press **F5**. It opens the one-street test: Somerset Road in Green Point.
+   Arrow keys or W A S D to drive, Z and C to indicate. Hold brake at a standstill to reverse.
+
+Street layout © OpenStreetMap contributors.
 
 ## Check it
 
 ```sh
 godot --headless --import
 godot --headless --script res://tests/run_checks.gd
+godot --headless --script res://tests/test_street.gd
 pip install "gdtoolkit==4.*" && gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint $(git ls-files '*.gd' ':!.claude')
 ```
 
-The same three steps run on every push (`.github/workflows/ci.yml`).
+The same steps run on every push (`.github/workflows/ci.yml`).
 
 ## Where things live
 

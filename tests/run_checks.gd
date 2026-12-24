@@ -8,7 +8,7 @@ const VEHICLES_DIR := "res://vehicles"
 var _failures: int = 0
 
 
-func _init() -> void:
+func _initialize() -> void:
 	_check_vehicle_specs()
 	_check_main_scene()
 	if _failures == 0:

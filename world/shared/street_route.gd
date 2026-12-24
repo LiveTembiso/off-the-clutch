@@ -1,0 +1,64 @@
+class_name StreetRoute
+extends Resource
+## The drivable centre line of one street, in metres, with its lanes and signalled stop lines.
+## Made by tools/import_street.py from OpenStreetMap data.
+
+@export var display_name: String = ""
+@export var credit: String = ""
+@export var centre_line: PackedVector3Array = PackedVector3Array()
+@export_range(2.5, 4.0, 0.05) var lane_width_m: float = 3.2
+@export_range(1, 4) var lanes_each_way: int = 2
+@export_range(20.0, 120.0, 10.0) var speed_limit_kmh: float = 60.0
+## Distance along the centre line of each traffic signal's crossing point.
+@export var signal_distances_m: PackedFloat32Array = PackedFloat32Array()
+
+
+func get_length() -> float:
+	var total := 0.0
+	for i: int in centre_line.size() - 1:
+		total += centre_line[i].distance_to(centre_line[i + 1])
+	return total
+
+
+## Position and facing at a distance along the street. offset_left_m moves the point to the
+## left of the direction of increasing distance (South African traffic keeps left).
+## Set against_flow for traffic coming the other way: the result then faces backwards.
+func sample(distance_m: float, offset_left_m: float = 0.0, against_flow: bool = false) -> Transform3D:
+	var remaining := clampf(distance_m, 0.0, get_length())
+	var last := centre_line.size() - 2
+	for i: int in centre_line.size() - 1:
+		var a := centre_line[i]
+		var b := centre_line[i + 1]
+		var segment := a.distance_to(b)
+		if remaining <= segment or i == last:
+			var forward := (b - a).normalized()
+			var left := Vector3(forward.z, 0.0, -forward.x)
+			var origin := a + forward * remaining + left * offset_left_m
+			var facing := -forward if against_flow else forward
+			return Transform3D(Basis.looking_at(facing, Vector3.UP), origin)
+		remaining -= segment
+	return Transform3D.IDENTITY
+
+
+## Distance along the street of the point nearest to a world position.
+func distance_of(point: Vector3) -> float:
+	var best := INF
+	var best_distance := 0.0
+	var run := 0.0
+	for i: int in centre_line.size() - 1:
+		var a := centre_line[i]
+		var b := centre_line[i + 1]
+		var segment := a.distance_to(b)
+		var t := clampf((point - a).dot(b - a) / (segment * segment), 0.0, 1.0)
+		var gap := point.distance_squared_to(a.lerp(b, t))
+		if gap < best:
+			best = gap
+			best_distance = run + t * segment
+		run += segment
+	return best_distance
+
+
+## Lane centre offset for sample(). Lane 0 is next to the kerb, the highest lane is by the centre line.
+func lane_offset(lane: int, against_flow: bool = false) -> float:
+	var from_centre := (float(lanes_each_way - lane) - 0.5) * lane_width_m
+	return -from_centre if against_flow else from_centre

@@ -61,3 +61,21 @@ and still runs in a browser.
 2. Dimensions match the spec or the real object.
 3. Looks right in both renderers, at Low and High quality.
 4. Within the triangle and texture budget.
+
+## Tools that build the assets
+
+Models made so far are built by scripts, so they can be rebuilt and reviewed line by line.
+They need `pip install bpy shapely mapbox_earcut opencv-python numpy`.
+
+| Script | Makes |
+|---|---|
+| `tools/import_street.py` | `source_assets/osm/somerset_road.json` and `data/routes/somerset_road.tres` from the OpenStreetMap extract |
+| `tools/make_textures.py` | the tiling road, paving, roof and facade textures in `source_assets/textures/` |
+| `tools/build_street.py` | `world/cape_town/streets/somerset_road/somerset_road.glb` |
+| `tools/build_hatchback.py` | `vehicles/hatchback/hatchback.glb` and the lighter `hatchback_traffic.glb`, from `hatchback_spec.tres` |
+
+The `.blend` files these scripts save into `source_assets/blender/` are not committed; run the script to get one.
+Hand-made `.blend` files are committed as usual.
+
+Known gaps in the one-street test, to close in later steps: the ground is flat, lighting is not baked yet,
+building heights are guessed where OpenStreetMap has none, and the hatchback has dark windows and no cockpit.

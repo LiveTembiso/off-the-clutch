@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="VehicleSpec" format=3]
 
 [ext_resource type="Script" path="res://vehicles/common/vehicle_spec.gd" id="1_spec"]
 
@@ -12,6 +12,7 @@ height_m = 1.48
 wheelbase_m = 2.55
 track_m = 1.5
 ground_clearance_m = 0.16
+front_overhang_m = 0.8
 wheel_count = 4
 wheel_radius_m = 0.305
 mass_kg = 1100.0

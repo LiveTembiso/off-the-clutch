@@ -12,6 +12,7 @@ height_m = 2.4
 wheelbase_m = 3.4
 track_m = 1.7
 ground_clearance_m = 0.2
+front_overhang_m = 1.1
 wheel_count = 6
 wheel_radius_m = 0.37
 mass_kg = 3500.0

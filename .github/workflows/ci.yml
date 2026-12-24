@@ -31,3 +31,7 @@ jobs:
 
       - name: Run project checks
         run: godot --headless --script res://tests/run_checks.gd
+
+      - name: Drive the street test on autopilot
+        timeout-minutes: 5
+        run: godot --headless --script res://tests/test_street.gd

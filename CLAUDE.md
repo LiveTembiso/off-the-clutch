@@ -5,11 +5,12 @@ Target devices: mid-range to high-end phones and computers.
 
 ## Before you finish any change
 
-Run all three and fix what they report:
+Run all four and fix what they report:
 
 ```sh
 godot --headless --import
 godot --headless --script res://tests/run_checks.gd
+godot --headless --script res://tests/test_street.gd
 gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint $(git ls-files '*.gd' ':!.claude')
 ```
 
