@@ -54,6 +54,12 @@ be replaced when a dimensioned side drawing is found:
 
 ## State of the models
 
+Minibus taxi: rebuilt on 25 December 2026 with the `vehicle` skill (`runs/minibus_taxi/`). Its windows,
+door, stripe, lamps, bumper and nose were measured from one photograph of the real vehicle (front right);
+silhouette match 0.92. The rear and the left side (sliding door) have no reference photo yet. The game
+copy has not been reduced or exported to `vehicles/minibus_taxi/` yet; the file there is still the old
+placeholder. The other five are still placeholders from the quick builder described below.
+
 All six are built by `tools/build_vehicles.py` as proportion models: right size, right wheel positions,
 simple detail. The hatch, sedan and minibus taxi have see-through glass and a cabin (seats, dashboard,
 steering wheel on the right). The truck and bus have dark windows and no cabin yet. Door mirrors carry a

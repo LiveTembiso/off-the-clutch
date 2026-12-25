@@ -1,0 +1,36 @@
+{
+  "pass": true,
+  "steps": 24,
+  "parts": {
+    "Door_FL.001": {
+      "type": "conventional",
+      "fail": [],
+      "hingeToPanelM": 0.0,
+      "clashFaces": 0,
+      "outwardTravelM": [
+        0.0,
+        0.1173,
+        0.2278,
+        0.3232,
+        0.3964,
+        0.3964
+      ],
+      "pass": true
+    },
+    "Door_FR.001": {
+      "type": "conventional",
+      "fail": [],
+      "hingeToPanelM": 0.0,
+      "clashFaces": 0,
+      "outwardTravelM": [
+        0.0,
+        0.1174,
+        0.2281,
+        0.3237,
+        0.3971,
+        0.3971
+      ],
+      "pass": true
+    }
+  }
+}

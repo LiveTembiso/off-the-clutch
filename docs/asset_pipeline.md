@@ -23,6 +23,21 @@ and still runs in a browser.
   - Each lamp group has its own emissive material so code can switch it on and off.
 - Right-hand drive. Number plates use the Western Cape format.
 
+## Every asset is made with its skill
+
+Load the matching skill from `.claude/skills/` before starting (the list is in `CLAUDE.md`).
+
+Vehicles go through the `vehicle` skill, one run folder per vehicle in `runs/<id>/`:
+`spec.json` (published dimensions), `curves.json` (body lines), `parts.json` (arches, glass, lamps, doors,
+cabin), `checks/` (camera solve, door swing, crush, score against each reference photo) and `ops/` for
+anything the skill has no part type for (for the taxi: livery and passenger benches).
+Reference photos stay outside the repository; the run records only numbers measured from them.
+The gate is the skill's: silhouette match of 0.90 or better against every reference photo, and the door
+and crush checks passing. The skill's output is a detailed source model (hundreds of thousands of
+triangles); the game copy must be reduced to the budgets below with `blender-game-optimization` first.
+`tools/build_vehicles.py` is the old quick builder: its models are placeholders until each vehicle has
+had its own skill run.
+
 ## Detail budgets (per item, highest quality level)
 
 | Item | Triangles | Textures |

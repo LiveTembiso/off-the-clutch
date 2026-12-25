@@ -24,6 +24,12 @@ gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint 
 - Vehicles are built from their `VehicleSpec` (real metres and kilograms). Never eyeball proportions.
 - Vehicle proportions must be real even though the look is stylised: each vehicle is matched to a real
   reference vehicle in `docs/vehicle_proportions.md`, cabin included. Proportions first, detail after.
+- Every asset that goes into the game is made with the matching skill in `.claude/skills/`, loaded before
+  the work starts: vehicles with `vehicle` (never a quick hand-written builder); people with
+  `blender-sculpting`, `blender-character-rigging`, `blender-clothing` and `blender-animation`; trees, terrain
+  and building kits with `blender-environment-kits` and `blender-hardsurface-modeling`; materials with
+  `blender-pbr-materials`; renders and lighting with `blender-rendering` and `blender-lighting-lookdev`;
+  in-game lighting with `godot-3d-essentials`. Check every asset with `blender-asset-qa` before export.
 - One unit is one metre. Y is up. Vehicles face -Z.
 - Road markings and traffic signals follow `docs/road_rules.md` (taken from the official SARTSM manual).
   Never draw a marking or place a signal from memory; read the numbers from `tools/road_rules.py`.

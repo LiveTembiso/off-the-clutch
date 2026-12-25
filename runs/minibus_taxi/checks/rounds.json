@@ -1,0 +1,238 @@
+[
+ {
+  "round": 1,
+  "time": "2026-12-25 06:05",
+  "note": "first build from curves, camera on the right side",
+  "views": {
+   "front_right": {
+    "iou": 0.9033,
+    "gate": 0.9,
+    "pass": true,
+    "worst": [
+     {
+      "kind": "model too small",
+      "areaPx": 16071,
+      "centrePx": [
+       1219,
+       607
+      ],
+      "near": {
+       "x": 0.09,
+       "y": -2.69,
+       "z": 0.38
+      },
+      "where": "nose, flank, centre"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 9806,
+      "centrePx": [
+       225,
+       256
+      ],
+      "near": {
+       "x": -0.86,
+       "y": 2.25,
+       "z": 1.77
+      },
+      "where": "tail, roof/top line, right"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 8998,
+      "centrePx": [
+       903,
+       98
+      ],
+      "near": {
+       "x": 0.19,
+       "y": -1.45,
+       "z": 2.14
+      },
+      "where": "front wheel, roof/top line, centre"
+     }
+    ],
+    "anchorErrPx": 4.68
+   }
+  },
+  "pass": true,
+  "meanIoU": 0.9033
+ },
+ {
+  "round": 2,
+  "time": "2026-12-25 06:08",
+  "note": "curves and parts set from photo traces",
+  "views": {
+   "front_right": {
+    "iou": 0.9219,
+    "gate": 0.9,
+    "pass": true,
+    "worst": [
+     {
+      "kind": "model too big",
+      "areaPx": 9937,
+      "centrePx": [
+       225,
+       256
+      ],
+      "near": {
+       "x": -0.86,
+       "y": 2.21,
+       "z": 1.8
+      },
+      "where": "tail, roof/top line, right"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 7852,
+      "centrePx": [
+       969,
+       678
+      ],
+      "near": {
+       "x": -0.74,
+       "y": -2.27,
+       "z": 0.23
+      },
+      "where": "nose, sill/underside, right"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 6258,
+      "centrePx": [
+       930,
+       114
+      ],
+      "near": {
+       "x": 0.23,
+       "y": -1.54,
+       "z": 2.06
+      },
+      "where": "front wheel, roof/top line, centre"
+     }
+    ],
+    "anchorErrPx": 4.68
+   }
+  },
+  "pass": true,
+  "meanIoU": 0.9219
+ },
+ {
+  "round": 3,
+  "time": "2026-12-25 06:09",
+  "note": "steeper windscreen, door top under the rail",
+  "views": {
+   "front_right": {
+    "iou": 0.9168,
+    "gate": 0.9,
+    "pass": true,
+    "worst": [
+     {
+      "kind": "model too big",
+      "areaPx": 10770,
+      "centrePx": [
+       1017,
+       138
+      ],
+      "near": {
+       "x": 0.27,
+       "y": -1.92,
+       "z": 1.94
+      },
+      "where": "nose, roof/top line, centre"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 9937,
+      "centrePx": [
+       225,
+       256
+      ],
+      "near": {
+       "x": -0.86,
+       "y": 2.21,
+       "z": 1.8
+      },
+      "where": "tail, roof/top line, right"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 7853,
+      "centrePx": [
+       969,
+       678
+      ],
+      "near": {
+       "x": -0.9,
+       "y": -2.42,
+       "z": 0.31
+      },
+      "where": "nose, flank, right"
+     }
+    ],
+    "anchorErrPx": 4.68
+   }
+  },
+  "pass": true,
+  "meanIoU": 0.9168
+ },
+ {
+  "round": 4,
+  "time": "2026-12-25 06:17",
+  "note": "windscreen top between trace and silhouette; mirrors ride the doors",
+  "views": {
+   "front_right": {
+    "iou": 0.9211,
+    "gate": 0.9,
+    "pass": true,
+    "worst": [
+     {
+      "kind": "model too big",
+      "areaPx": 9937,
+      "centrePx": [
+       225,
+       256
+      ],
+      "near": {
+       "x": -0.86,
+       "y": 2.21,
+       "z": 1.8
+      },
+      "where": "tail, roof/top line, right"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 8016,
+      "centrePx": [
+       1024,
+       144
+      ],
+      "near": {
+       "x": 0.81,
+       "y": -1.49,
+       "z": 1.88
+      },
+      "where": "front wheel, roof/top line, left"
+     },
+     {
+      "kind": "model too big",
+      "areaPx": 7853,
+      "centrePx": [
+       969,
+       678
+      ],
+      "near": {
+       "x": -0.9,
+       "y": -2.42,
+       "z": 0.31
+      },
+      "where": "nose, flank, right"
+     }
+    ],
+    "anchorErrPx": 4.68
+   }
+  },
+  "pass": true,
+  "meanIoU": 0.9211
+ }
+]

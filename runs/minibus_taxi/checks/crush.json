@@ -1,0 +1,29 @@
+{
+  "pass": true,
+  "keys": {
+    "Crush_Front": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 15,
+      "flipFraction": 9e-05,
+      "pass": true
+    },
+    "Crush_Rear": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 8,
+      "flipFraction": 5e-05,
+      "pass": true
+    },
+    "Crush_Left": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 24,
+      "flipFraction": 0.00014,
+      "pass": true
+    },
+    "Crush_Right": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 20,
+      "flipFraction": 0.00011,
+      "pass": true
+    }
+  }
+}

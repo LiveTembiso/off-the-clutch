@@ -1,0 +1,77 @@
+{
+  "id": "minibus_taxi",
+  "blender": "5.3.1",
+  "photoParts": {},
+  "shell_s": 6.3,
+  "openings_s": 15.0,
+  "recesses_s": 9.0,
+  "panelsMissing": [],
+  "panels_s": 2.8,
+  "panelsSeparated": [
+    "Door_FL",
+    "Door_FR"
+  ],
+  "paintZones": {
+    "Bumper_Lower": 5483,
+    "Bumper_Corner": 516
+  },
+  "sealsTrimmed": {},
+  "crushKeyed": 55,
+  "doors": {
+    "Door_FL": true,
+    "Door_FR": true
+  },
+  "doorsPass": true,
+  "doorFailures": {},
+  "crushPass": true,
+  "crush": {
+    "Crush_Front": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 15,
+      "flipFraction": 9e-05,
+      "pass": true
+    },
+    "Crush_Rear": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 8,
+      "flipFraction": 5e-05,
+      "pass": true
+    },
+    "Crush_Left": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 24,
+      "flipFraction": 0.00014,
+      "pass": true
+    },
+    "Crush_Right": {
+      "cabinMaxM": 0.0,
+      "flippedFaces": 20,
+      "flipFraction": 0.00011,
+      "pass": true
+    }
+  },
+  "silhouetteTris": 424352,
+  "fairness": {
+    "p50Deg": 0.044,
+    "p95Deg": 14.133,
+    "over3Deg": 0.1003,
+    "vertices": 57531
+  },
+  "triangles": 430748,
+  "export": {
+    "glb": "minibus_taxi.glb",
+    "bytes": 24531564,
+    "triangles": 430748,
+    "reimport": {
+      "objects": 132,
+      "crushKeyedMeshes": 55,
+      "doorsPass": true,
+      "pivots": [
+        "Door_FL.001",
+        "Door_FR.001"
+      ]
+    }
+  },
+  "seconds": 52.2,
+  "pass": true
+}

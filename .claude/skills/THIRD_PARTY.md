@@ -9,7 +9,7 @@ the game and are not exported with it. The repository's own rules (`CLAUDE.md`, 
 | Folders | Source | Commit | Licence |
 |---|---|---|---|
 | `godot-gdscript`, `godot-gdscript-headless-testing`, `godot-3d-essentials`, `godot-physics`, `godot-nodes-scenes`, `godot-resources`, `godot-signals-groups`, `godot-ui-control`, `godot-export`, `godot-audio`, `godot-shaders` | github.com/gamedev-skills/awesome-gamedev-agent-skills (`skills/godot/`) | 2edd54a | Apache 2.0 (see `LICENSE` and `NOTICE` in each folder) |
-| `blender-core`, `blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-pbr-materials`, `blender-texture-baking`, `blender-game-optimization`, `blender-export-pipelines`, `blender-asset-qa` | github.com/EL4CTEO/blender-skills (`skills/`) | 04fbfe6 | MIT |
+| `blender-core`, `blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-pbr-materials`, `blender-texture-baking`, `blender-game-optimization`, `blender-export-pipelines`, `blender-asset-qa`, and (added 2026-12-25, same commit, same review) `blender-rendering`, `blender-lighting-lookdev`, `blender-camera-framing`, `blender-environment-kits`, `blender-geometry-nodes`, `blender-sculpting`, `blender-character-rigging`, `blender-clothing`, `blender-animation`, `blender-scene-setup` | github.com/EL4CTEO/blender-skills (`skills/`) | 04fbfe6 | MIT |
 | `godot` | github.com/bfollington/terma (`plugins/tsal/skills/godot`) | 70a0ff4 | CC BY-SA 4.0 |
 | `vehicle` | github.com/duolahypercho/zstack (`skills/vehicle`) | 74f7786 | MIT |
 
@@ -24,8 +24,8 @@ the game and are not exported with it. The repository's own rules (`CLAUDE.md`, 
 
 - From the game-dev collection: C#, tile maps, 2D movement, multiplayer and animation skills, and
   the skills for other engines. This game does not use them.
-- From the Blender collection: sculpting, characters, hair, clothing, video, weather and the other
-  skills this game does not need yet.
+- From the Blender collection: hair, facial shape keys, simulation, video, weather, compositing,
+  splats, add-on writing and the other skills this game does not need yet.
 - From terma: `godot-interactive`, which wires a live bridge into the Godot editor.
 
 ## Known limits
@@ -37,3 +37,6 @@ the game and are not exported with it. The repository's own rules (`CLAUDE.md`, 
 - `godot/SKILL.md` is older than the others in places: it suggests `--check-only` (which fails on
   scripts that use autoloads) and `load_steps` in resource headers (no longer written since 4.6).
   Follow `godot-gdscript` and `godot-resources` on those points.
+- The vehicle skill's scripts call the `blender` program. Where only the `bpy` Python module is installed,
+  a small stand-in that runs `-P script -- args` through `bpy` works (used for `runs/minibus_taxi`).
+  The camera solve (`critique.py fit`) takes several minutes per photo on two CPU cores.

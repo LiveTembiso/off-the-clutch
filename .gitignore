@@ -25,3 +25,10 @@ __pycache__/
 
 # Generated Blender files (rebuilt by tools/build_*.py)
 source_assets/blender/*.blend
+
+# vehicle skill runs: keep the inputs and checks, not the heavy generated files
+runs/**/*.blend
+runs/**/*.glb
+runs/**/*.npz
+runs/**/renders/
+runs/**/cage/

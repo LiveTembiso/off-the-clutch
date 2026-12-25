@@ -1,0 +1,35 @@
+{
+ "id": "minibus_taxi",
+ "label": "16-seat minibus taxi (no badges)",
+ "class": "minibus",
+ "units": "metres",
+ "length": 5.38,
+ "width": 1.88,
+ "height": 2.285,
+ "wheelbase": 3.11,
+ "frontOverhang": 1.185,
+ "rearOverhang": 1.085,
+ "trackFront": 1.655,
+ "trackRear": 1.65,
+ "wheelRadiusFront": 0.35,
+ "wheelRadiusRear": 0.35,
+ "tyreWidthFront": 0.195,
+ "tyreWidthRear": 0.195,
+ "groundClearance": 0.18,
+ "doors": {
+  "count": 2,
+  "type": "conventional"
+ },
+ "boot": "hatch",
+ "engine": "front",
+ "design": "High-roof 16-seat minibus taxi: upright nose with deep black bumper, raked windscreen, tall roof, sliding door on the left. No badges or brand marks.",
+ "proportionsFrom": "Toyota HiAce Ses'fikile 16-seater (published 5380 x 1880 x 2285 mm, wheelbase 3110, front overhang 1185, track 1655/1650)",
+ "sources": [
+  "Toyota HiAce brochure dimensions table",
+  "carexpert.com.au HiAce Commuter exterior and dimensions"
+ ],
+ "rim": {
+  "spokes": 6,
+  "twin": false
+ }
+}

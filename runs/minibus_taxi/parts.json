@@ -1,0 +1,501 @@
+{
+ "wall": 0.004,
+ "gap": 0.004,
+ "arches": [
+  {
+   "name": "Arch_F",
+   "y": -1.505,
+   "z": 0.35,
+   "r": 0.47,
+   "x": [
+    0.55,
+    1.3
+   ],
+   "mirror": true
+  },
+  {
+   "name": "Arch_R",
+   "y": 1.605,
+   "z": 0.35,
+   "r": 0.47,
+   "x": [
+    0.55,
+    1.3
+   ],
+   "mirror": true
+  }
+ ],
+ "openings": [
+  {
+   "name": "Glass_Windscreen",
+   "plane": "XY",
+   "auto": "windscreen",
+   "y": [
+    -2.31,
+    -2.03
+   ],
+   "inset": 0.05,
+   "round": 0.06,
+   "range": [
+    1.1,
+    2.2
+   ]
+  },
+  {
+   "name": "Window_FL",
+   "plane": "YZ",
+   "poly": [
+    [
+     -2.23,
+     1.4
+    ],
+    [
+     -1.39,
+     1.5
+    ],
+    [
+     -1.45,
+     1.88
+    ],
+    [
+     -1.95,
+     1.83
+    ]
+   ],
+   "round": 0.035,
+   "range": [
+    0.5,
+    1.3
+   ],
+   "mirror": true,
+   "glass": "GlassTint",
+   "parent": "Door_FL"
+  },
+  {
+   "name": "Window_S1",
+   "plane": "YZ",
+   "poly": [
+    [
+     -0.86,
+     1.42
+    ],
+    [
+     -0.14,
+     1.42
+    ],
+    [
+     -0.14,
+     1.93
+    ],
+    [
+     -1.27,
+     1.93
+    ]
+   ],
+   "round": 0.05,
+   "range": [
+    0.5,
+    1.3
+   ],
+   "mirror": true,
+   "glass": "GlassTint"
+  },
+  {
+   "name": "Window_S2",
+   "plane": "YZ",
+   "poly": [
+    [
+     -0.07,
+     1.42
+    ],
+    [
+     0.91,
+     1.42
+    ],
+    [
+     0.91,
+     1.93
+    ],
+    [
+     -0.07,
+     1.93
+    ]
+   ],
+   "round": 0.05,
+   "range": [
+    0.5,
+    1.3
+   ],
+   "mirror": true,
+   "glass": "GlassTint"
+  },
+  {
+   "name": "Window_S3",
+   "plane": "YZ",
+   "poly": [
+    [
+     0.98,
+     1.42
+    ],
+    [
+     1.93,
+     1.42
+    ],
+    [
+     1.93,
+     1.93
+    ],
+    [
+     0.98,
+     1.93
+    ]
+   ],
+   "round": 0.05,
+   "range": [
+    0.5,
+    1.3
+   ],
+   "mirror": true,
+   "glass": "GlassTint"
+  },
+  {
+   "name": "Glass_Rear",
+   "plane": "XZ",
+   "poly": [
+    [
+     -0.72,
+     1.42
+    ],
+    [
+     0.72,
+     1.42
+    ],
+    [
+     0.7,
+     1.95
+    ],
+    [
+     -0.7,
+     1.95
+    ]
+   ],
+   "round": 0.06,
+   "range": [
+    2.3,
+    2.8
+   ],
+   "glass": "GlassTint"
+  }
+ ],
+ "recesses": [
+  {
+   "name": "Lamp_Head_L",
+   "plane": "XZ",
+   "poly": [
+    [
+     0.42,
+     0.88
+    ],
+    [
+     0.89,
+     0.88
+    ],
+    [
+     0.91,
+     1.1
+    ],
+    [
+     0.46,
+     1.06
+    ]
+   ],
+   "round": 0.02,
+   "range": [
+    -2.8,
+    -2.3
+   ],
+   "mirror": true,
+   "lens": "Glass",
+   "emissive": "Lamp_Head",
+   "depth": 0.07,
+   "units": 2,
+   "unitRadius": 0.04,
+   "unitSpan": 0.55,
+   "housing": "Reflector"
+  },
+  {
+   "name": "Lamp_Tail_L",
+   "plane": "XZ",
+   "poly": [
+    [
+     0.74,
+     1.0
+    ],
+    [
+     0.9,
+     1.0
+    ],
+    [
+     0.9,
+     1.42
+    ],
+    [
+     0.74,
+     1.42
+    ]
+   ],
+   "round": 0.015,
+   "range": [
+    2.3,
+    2.8
+   ],
+   "mirror": true,
+   "lens": "Lens_Tail",
+   "emissive": "Lamp_Tail",
+   "depth": 0.06
+  },
+  {
+   "name": "Grille_Front",
+   "plane": "XZ",
+   "poly": [
+    [
+     -0.4,
+     0.87
+    ],
+    [
+     0.4,
+     0.87
+    ],
+    [
+     0.42,
+     0.95
+    ],
+    [
+     -0.42,
+     0.95
+    ]
+   ],
+   "round": 0.02,
+   "range": [
+    -2.8,
+    -2.3
+   ],
+   "depth": 0.06,
+   "grille": "lattice",
+   "pitch": 0.03
+  },
+  {
+   "name": "Grille_Lower",
+   "plane": "XZ",
+   "poly": [
+    [
+     -0.62,
+     0.49
+    ],
+    [
+     0.62,
+     0.49
+    ],
+    [
+     0.62,
+     0.66
+    ],
+    [
+     -0.62,
+     0.66
+    ]
+   ],
+   "round": 0.02,
+   "range": [
+    -2.8,
+    -2.3
+   ],
+   "depth": 0.06,
+   "grille": "lattice",
+   "pitch": 0.035
+  }
+ ],
+ "panels": [
+  {
+   "name": "Door_FL",
+   "plane": "YZ",
+   "poly": [
+    [
+     -2.29,
+     1.34
+    ],
+    [
+     -2.29,
+     0.5
+    ],
+    [
+     -2.03,
+     0.47
+    ],
+    [
+     -1.998,
+     0.482
+    ],
+    [
+     -1.947,
+     0.605
+    ],
+    [
+     -1.866,
+     0.711
+    ],
+    [
+     -1.76,
+     0.792
+    ],
+    [
+     -1.637,
+     0.843
+    ],
+    [
+     -1.505,
+     0.86
+    ],
+    [
+     -1.399,
+     0.849
+    ],
+    [
+     -1.314,
+     0.823
+    ],
+    [
+     -1.32,
+     1.95
+    ],
+    [
+     -1.69,
+     1.91
+    ],
+    [
+     -1.89,
+     1.87
+    ]
+   ],
+   "round": 0.02,
+   "range": [
+    0.5,
+    1.3
+   ],
+   "mirror": true,
+   "type": "conventional",
+   "hinge": "front",
+   "openLimit": 1.1
+  }
+ ],
+ "mirrors": [
+  {
+   "at": [
+    0.99,
+    -2.09,
+    1.45
+   ],
+   "mirror": true,
+   "parent": "Door_FL"
+  }
+ ],
+ "paintZones": [
+  {
+   "name": "Bumper_Lower",
+   "plane": "YZ",
+   "poly": [
+    [
+     -2.8,
+     0.1
+    ],
+    [
+     -2.19,
+     0.1
+    ],
+    [
+     -2.19,
+     0.68
+    ],
+    [
+     -2.8,
+     0.68
+    ]
+   ],
+   "range": [
+    -1.1,
+    1.1
+   ],
+   "material": "Trim_Black"
+  },
+  {
+   "name": "Bumper_Corner",
+   "plane": "YZ",
+   "poly": [
+    [
+     -2.8,
+     0.68
+    ],
+    [
+     -2.19,
+     0.68
+    ],
+    [
+     -2.19,
+     0.86
+    ],
+    [
+     -2.8,
+     0.86
+    ]
+   ],
+   "range": [
+    0.6,
+    1.1
+   ],
+   "mirror": true,
+   "material": "Trim_Black"
+  }
+ ],
+ "materials": {
+  "Paint": {
+   "color": [
+    0.82,
+    0.83,
+    0.82
+   ],
+   "metallic": 0.05
+  },
+  "Rim": {
+   "color": [
+    0.75,
+    0.76,
+    0.78
+   ],
+   "metallic": 0.9
+  },
+  "Caliper": {
+   "color": [
+    0.2,
+    0.2,
+    0.21
+   ]
+  }
+ },
+ "cabin": {
+  "front": -2.09,
+  "rear": 2.41,
+  "floorZ": 0.62,
+  "hipZ": 1.0,
+  "hipY": -1.39,
+  "seatX": 0.5,
+  "halfWidth": 0.84,
+  "dashZ": 1.3,
+  "wheelY": -1.71,
+  "wheelZ": 1.38,
+  "wheelTiltDeg": 40,
+  "lhd": false,
+  "seats": 2,
+  "tunnelH": 0.08,
+  "bulkheadH": 0.08
+ }
+}
