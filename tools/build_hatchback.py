@@ -110,25 +110,32 @@ def body_cage(spec):
     floor = spec["ground_clearance_m"]
     roof_w = half_w * 0.70
     #   y (m from centre), top, belt, width factor, floor lift
+    # Proportions of a real B-segment hatchback, measured from the nose (see docs/vehicle_proportions.md):
+    # the front wheels sit 0.82 m back, the windscreen starts 0.42 m behind them and reaches the roof 1.93 m
+    # from the nose, and the roof ends 3.62 m back over the rear wheels.
+    #   from nose (m), top, belt, width factor, floor lift       tail first
     stations = [
-        (-2.025, 0.93, 0.85, 0.88, 0.15),  # 0 tail face
-        (-1.995, 1.03, 0.90, 0.955, 0.04),  # 1
-        (-1.94, 1.09, 0.935, 0.98, 0.0),  # 2 bottom of the back window
-        (-1.62, 1.395, 0.955, 0.995, 0.0),  # 3
-        (-1.50, 1.458, 0.96, 1.0, 0.0),  # 4 back edge of the roof
-        (-1.28, 1.476, 0.955, 1.0, 0.0),  # 5 back of the rear door glass
-        (-0.52, 1.48, 0.94, 1.0, 0.0),  # 6 front of the rear door glass
-        (-0.43, 1.48, 0.938, 1.0, 0.0),  # 7 front of the B pillar
-        (0.30, 1.455, 0.925, 1.0, 0.0),  # 8 front of the front door glass
-        (0.38, 1.428, 0.92, 1.0, 0.0),  # 9 top of the windscreen
-        (1.03, 0.985, 0.915, 1.0, 0.0),  # 10 bottom of the windscreen
-        (1.10, 0.955, 0.90, 1.0, 0.0),  # 11 back edge of the bonnet
-        (1.68, 0.868, 0.80, 0.985, 0.0),  # 12
-        (1.92, 0.80, 0.72, 0.955, 0.02),  # 13 front edge of the bonnet
-        (1.995, 0.71, 0.64, 0.915, 0.05),  # 14
-        (2.025, 0.62, 0.57, 0.85, 0.15),  # 15 nose face
+        (3.972, 0.96, 0.87, 0.88, 0.15),  # 0 tail face
+        (3.945, 1.04, 0.91, 0.955, 0.04),  # 1
+        (3.90, 1.10, 0.955, 0.98, 0.0),  # 2 bottom of the back window
+        (3.72, 1.335, 0.99, 0.995, 0.0),  # 3
+        (3.62, 1.40, 0.985, 1.0, 0.0),  # 4 back edge of the roof, back of the quarter glass
+        (3.42, 1.435, 0.965, 1.0, 0.0),  # 5 front of the quarter glass
+        (3.36, 1.44, 0.962, 1.0, 0.0),  # 6 back of the rear door glass
+        (2.80, 1.462, 0.938, 1.0, 0.0),  # 7 front of the rear door glass
+        (2.72, 1.462, 0.935, 1.0, 0.0),  # 8 front of the B pillar
+        (2.01, 1.452, 0.918, 1.0, 0.0),  # 9 front edge of the roof
+        (1.93, 1.425, 0.915, 1.0, 0.0),  # 10 top of the windscreen
+        (1.24, 0.995, 0.905, 1.0, 0.0),  # 11 bottom of the windscreen
+        (1.17, 0.965, 0.895, 1.0, 0.0),  # 12 back edge of the bonnet
+        (0.40, 0.86, 0.80, 0.985, 0.0),  # 13
+        (0.11, 0.775, 0.72, 0.95, 0.02),  # 14 front edge of the bonnet
+        (0.03, 0.70, 0.64, 0.905, 0.05),  # 15
+        (0.0, 0.60, 0.56, 0.84, 0.15),  # 16 nose face
     ]
-    scale_y, scale_z = length / 4.05, top / 1.48
+    reference_length, reference_height = 3.972, 1.462
+    scale_y, scale_z = length / reference_length, top / reference_height
+    stations = [(reference_length / 2 - s[0],) + s[1:] for s in stations]
     bm = bmesh.new()
     rings = []
     for y, z_top, z_belt, w, lift in stations:
@@ -171,10 +178,11 @@ def body_cage(spec):
     for i in range(len(rings) - 1):  # black sills, and deeper black on the bumper bottoms
         for j in ((1, 2) if i in (0, 1, last - 1, last) else (2,)):
             paint_slot(i, j, 2)
-    for i in (5, 7):  # door glass: the band between the belt and the roof rail
+    for i in (4, 6, 8, 9, 10):  # quarter, rear door and front door glass: the belt-to-rail band
         paint_slot(i, 8, 1)
-    paint_slot(6, 8, 2)  # black B pillar
-    for i in (2, 3, 9):  # back window and windscreen: the top bands on the sloping stations
+    for i in (5, 7):  # black C and B pillars
+        paint_slot(i, 8, 2)
+    for i in (2, 3, 10):  # back window and windscreen: the top bands on the sloping stations
         for j in (10, 11):
             paint_slot(i, j, 1)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -354,6 +362,7 @@ def build(spec, levels, out_name):
         "LampPlate": material("LampPlate", (0.9, 0.9, 0.9), 0.3, emission=(1, 1, 0.95)),
     }
     hw = width / 2
+    nose_y = length / 2  # details below are placed by their distance back from the nose
     housing = material("LampHousing", (0.015, 0.015, 0.017), rough=0.35)
     p.add("LampHousing", housing, "front", hw * 0.4, hw * 0.93, 0.53, 0.72, round_r=0.035, lift=0.003, mirror=True)
     p.add("LampHousing", housing, "rear", hw * 0.4, hw * 0.96, 0.822, 1.018, round_r=0.03, lift=0.003, mirror=True)
@@ -374,18 +383,19 @@ def build(spec, levels, out_name):
     p.add("LampBrake", lamp["LampBrake"], "rear", -0.17, 0.17, height - 0.115, height - 0.09, cell=0.0125)
     p.add("Plates", plate, "rear", -0.26, 0.26, 0.60, 0.71, uv=True, lift=0.008)
     learner = material("LearnerPlate", (1, 1, 1), rough=0.5, image=learner_image())
-    p.add("LearnerPlate", learner, "rear", -hw * 0.62, -hw * 0.62 + 0.2, 1.07, 1.27, uv=True, lift=0.008)
-    p.add("Trim", black, "rear", 0.02, 0.36, 1.035, 1.05, cell=0.02, lift=0.01)
+    p.add("LearnerPlate", learner, "rear", -hw * 0.6, -hw * 0.6 + 0.18, 1.15, 1.33, uv=True, lift=0.008)
+    p.add("Trim", black, "rear", 0.02, 0.36, 1.125, 1.14, cell=0.02, lift=0.01)
     p.add("LampPlate", lamp["LampPlate"], "rear", -0.2, 0.2, 0.72, 0.735, cell=0.0075, lift=0.01)
     # sides: shut lines, handles and repeaters
     for face, sign in (("right", 1), ("left", -1)):
-        for y in (length * 0.235, -length * 0.123, -length * 0.31):
+        for y in (nose_y - 1.30, nose_y - 2.76):  # front edge of the front door, and the B pillar line
             p.add("Trim", black, face, y - 0.006, y + 0.006, 0.34, 0.93, cell=0.006 if False else 0.04, lift=0.003)
-        p.add("Trim", black, face, -length * 0.31, length * 0.235, 0.335, 0.347, cell=0.06, lift=0.003)
-        for y in (-length * 0.09, -length * 0.285):
+        p.add("Trim", black, face, nose_y - 3.38, nose_y - 3.37, 0.72, 0.93, cell=0.04, lift=0.003)  # rear door, over the arch
+        p.add("Trim", black, face, nose_y - 2.92, nose_y - 1.30, 0.335, 0.347, cell=0.06, lift=0.003)
+        for y in (nose_y - 2.66, nose_y - 3.3):
             p.add("Trim", black, face, y, y + 0.14, 0.80, 0.825, lift=0.012)
         name = "LampIndicatorRight" if sign > 0 else "LampIndicatorLeft"
-        p.add(name, lamp[name], face, length * 0.28, length * 0.28 + 0.07, 0.78, 0.805, cell=0.0125)
+        p.add(name, lamp[name], face, nose_y - 1.1, nose_y - 1.03, 0.78, 0.805, cell=0.0125)
     parts = p.finish()
 
     # mirrors
@@ -393,7 +403,7 @@ def build(spec, levels, out_name):
     for sign in (1, -1):
         made = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.5)
         for v in made["verts"]:
-            v.co = Vector((v.co.x * 0.2 + sign * (hw + 0.09), v.co.y * 0.09 + length * 0.185, v.co.z * 0.13 + 0.985))
+            v.co = Vector((v.co.x * 0.2 + sign * (hw + 0.09), v.co.y * 0.09 + nose_y - 1.42, v.co.z * 0.13 + 0.985))
     mirrors = link("Mirrors", bm, [paint], smooth_angle=60)
 
     # --- cabin: an inner skin so nobody sees through the bodywork, then seats, dash and steering wheel ---
@@ -416,17 +426,22 @@ def build(spec, levels, out_name):
             f.material_index = slot
 
     floor_z = spec["ground_clearance_m"] + 0.12
+    axle = nose_y - spec["front_overhang_m"]  # y of the front wheels
+    # Seating of a small hatchback: the driver's hips are about 1.32 m behind the front wheels and 0.5 m
+    # above the road; rear passengers' hips are about 0.37 m ahead of the rear wheels.
+    hip_front, hip_rear = axle - 1.32, axle - wheelbase + 0.37
+    cushion_top = 0.41
     seats = bmesh.new()
     for x in (-0.36, 0.36):  # front seats
-        block(seats, (x, -0.12, floor_z + 0.2), (0.5, 0.5, 0.16))
-        block(seats, (x, -0.42, floor_z + 0.56), (0.48, 0.13, 0.66), taper=0.9)
-        block(seats, (x, -0.44, floor_z + 0.99), (0.26, 0.1, 0.18))
-    block(seats, (0.0, -1.0, floor_z + 0.2), (1.24, 0.5, 0.16))  # back bench
-    block(seats, (0.0, -1.3, floor_z + 0.54), (1.24, 0.13, 0.6), taper=0.95)
+        block(seats, (x, hip_front + 0.14, cushion_top - 0.07), (0.5, 0.5, 0.14))
+        block(seats, (x, hip_front - 0.17, cushion_top + 0.3), (0.48, 0.12, 0.6), taper=0.9)
+        block(seats, (x, hip_front - 0.2, cushion_top + 0.71), (0.26, 0.1, 0.18))
+    block(seats, (0.0, hip_rear + 0.13, cushion_top - 0.05), (1.26, 0.48, 0.14))  # back bench
+    block(seats, (0.0, hip_rear - 0.17, cushion_top + 0.3), (1.26, 0.12, 0.58), taper=0.95)
     for x in (-0.36, 0.36):
-        block(seats, (x, -1.32, floor_z + 0.93), (0.24, 0.1, 0.16))
-    block(seats, (0.0, 0.72, floor_z + 0.62), (1.36, 0.5, 0.26), slot=1)  # dashboard
-    block(seats, (0.0, -0.1, floor_z + 0.16), (0.2, 1.3, 0.2), slot=1)  # centre console
+        block(seats, (x, hip_rear - 0.19, cushion_top + 0.68), (0.24, 0.1, 0.16))
+    block(seats, (0.0, axle - 0.72, 0.84), (1.36, 0.46, 0.26), slot=1)  # dashboard, behind the windscreen base
+    block(seats, (0.0, axle - 1.25, floor_z + 0.1), (0.2, 1.1, 0.2), slot=1)  # centre console
     bmesh.ops.bevel(seats, geom=seats.edges[:], offset=0.03, segments=2, affect="EDGES")
     link("Seats", seats, [seat_cloth, cabin], smooth_angle=50)
 
@@ -439,7 +454,7 @@ def build(spec, levels, out_name):
     block(ring, (0.0, 0.0, 0.0), (0.34, 0.035, 0.02))
     block(ring, (0.0, -0.085, 0.0), (0.035, 0.17, 0.02))
     wheel_obj = link("SteeringWheel", ring, [cabin], smooth_angle=50)
-    wheel_obj.location = (0.36, 0.4, floor_z + 0.68)
+    wheel_obj.location = (0.36, axle - 0.98, 0.97)  # in front of the driver, on the right
     wheel_obj.rotation_euler = (math.radians(-68), 0, 0)
 
     # split the body by material so glass and trim are their own objects

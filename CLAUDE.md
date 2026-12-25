@@ -22,6 +22,8 @@ gdformat --check --line-length 110 $(git ls-files '*.gd' ':!.claude') && gdlint 
 - Everything must work in both renderers: Mobile (apps) and Compatibility (web). Do not use a feature
   that only one of them supports without a fallback.
 - Vehicles are built from their `VehicleSpec` (real metres and kilograms). Never eyeball proportions.
+- Vehicle proportions must be real even though the look is stylised: each vehicle is matched to a real
+  reference vehicle in `docs/vehicle_proportions.md`, cabin included. Proportions first, detail after.
 - One unit is one metre. Y is up. Vehicles face -Z.
 - Road markings and traffic signals follow `docs/road_rules.md` (taken from the official SARTSM manual).
   Never draw a marking or place a signal from memory; read the numbers from `tools/road_rules.py`.
