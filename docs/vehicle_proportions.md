@@ -32,4 +32,13 @@ be replaced when a dimensioned side drawing is found:
   point 0.37 m ahead of the rear wheels, steering wheel centre 0.98 m behind the front wheels on the right.
 - Track, mass and clearance marked "not found" keep the earlier class-typical values in the spec files.
 
-Only the hatch has a model so far. The other five have specs only.
+- Sedan, minibus taxi, truck, bus and motorcycle: everything except the published figures in the table
+  (pillar, window, door, seat and load-body positions) is estimated the same way.
+- The motorcycle's front overhang is taken as its wheel radius.
+
+## State of the models
+
+All six are built by `tools/build_vehicles.py` as proportion models: right size, right wheel positions,
+simple detail. The hatch, sedan and minibus taxi have see-through glass and a cabin (seats, dashboard,
+steering wheel on the right). The truck and bus have dark windows and no cabin yet. Door mirrors carry a
+separate `MirrorGlass` surface on the face the driver looks at. Only the hatch is used in the game so far.

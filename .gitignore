@@ -24,5 +24,4 @@ __pycache__/
 .venv/
 
 # Generated Blender files (rebuilt by tools/build_*.py)
-source_assets/blender/hatchback.blend
-source_assets/blender/somerset_road.blend
+source_assets/blender/*.blend

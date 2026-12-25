@@ -72,7 +72,7 @@ They need `pip install bpy shapely mapbox_earcut opencv-python numpy`.
 | `tools/import_street.py` | `source_assets/osm/somerset_road.json` and `data/routes/somerset_road.tres` from the OpenStreetMap extract |
 | `tools/make_textures.py` | road, brick paving, coloured facades, leaves, the mountain backdrop and signs in `source_assets/textures/` |
 | `tools/build_street.py` | `world/cape_town/streets/somerset_road/somerset_road.glb` |
-| `tools/build_hatchback.py` | `vehicles/hatchback/hatchback.glb` and the lighter `hatchback_traffic.glb`, from `hatchback_spec.tres` |
+| `tools/build_vehicles.py` | every `vehicles/<name>/<name>.glb` (proportion models for all six), including `vehicles/hatchback/hatchback.glb` and the lighter `hatchback_traffic.glb`, from `hatchback_spec.tres` |
 
 The `.blend` files these scripts save into `source_assets/blender/` are not committed; run the script to get one.
 Hand-made `.blend` files are committed as usual.
