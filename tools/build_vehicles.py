@@ -157,35 +157,36 @@ CARS = {
         "rows": [("pair", 2.37), ("bench", 3.22)], "seat_x": 0.37, "cushion": 0.40, "console": True,
         "dash": (1.68, 0.84, (1.44, 0.46, 0.26)), "steering": (0.37, 1.98, 0.97, -68),
     },
-    "minibus_taxi": {  # Toyota HiAce Ses'fikile
-        "paint": (0.88, 0.88, 0.86), "reference": (5.38, 2.285), "roof_w": 0.86,
+    "minibus_taxi": {  # Toyota HiAce Ses'fikile 16-seater, laid out from Toyota's photographs of it
+        "paint": (0.9, 0.9, 0.88), "reference": (5.38, 2.285), "roof_w": 0.86,
         "stations": [
             (5.38, 1.00, 0.90, 0.90, 0.20),  # 0 tail face
-            (5.36, 1.12, 1.02, 0.96, 0.05),
-            (5.33, 1.20, 1.14, 0.985, 0.0),  # 2 bottom of the back window
-            (5.27, 1.93, 1.16, 0.995, 0.0),  # 3 top of the back window; the high roof rises above it
-            (5.17, 2.275, 1.16, 1.0, 0.0),
-            (5.02, 2.285, 1.16, 1.0, 0.0),  # 5 back of the last side window
-            (4.12, 2.285, 1.155, 1.0, 0.0),
-            (4.04, 2.285, 1.155, 1.0, 0.0),
-            (3.10, 2.285, 1.15, 1.0, 0.0),
-            (3.02, 2.285, 1.15, 1.0, 0.0),
-            (2.06, 2.285, 1.145, 1.0, 0.0),  # 10 front of the sliding door window
-            (1.96, 2.285, 1.145, 1.0, 0.0),  # 11 front of the B pillar
-            (1.22, 2.26, 1.14, 1.0, 0.0),  # 12 front edge of the roof
-            (1.00, 1.98, 1.13, 1.0, 0.0),  # 13 top of the windscreen; the high roof rises behind it
-            (0.42, 1.20, 1.10, 1.0, 0.0),  # 14 bottom of the windscreen
-            (0.36, 1.15, 1.08, 1.0, 0.0),
-            (0.10, 0.98, 0.92, 0.96, 0.03),
-            (0.03, 0.85, 0.78, 0.91, 0.08),
-            (0.0, 0.70, 0.62, 0.85, 0.20),  # 18 nose face
+            (5.36, 1.20, 1.05, 0.96, 0.05),
+            (5.33, 1.44, 1.38, 0.985, 0.0),  # 2 bottom of the back window
+            (5.27, 1.95, 1.38, 0.995, 0.0),  # 3 top of the back window; the high roof rises above it
+            (5.17, 2.275, 1.38, 1.0, 0.0),
+            (5.02, 2.285, 1.38, 1.0, 0.0),  # 5 back of the last side window
+            (4.12, 2.285, 1.38, 1.0, 0.0),
+            (4.04, 2.285, 1.38, 1.0, 0.0),
+            (3.10, 2.285, 1.38, 1.0, 0.0),
+            (3.02, 2.285, 1.38, 1.0, 0.0),
+            (2.06, 2.285, 1.38, 1.0, 0.0),  # 10 front of the sliding door window
+            (1.96, 2.285, 1.38, 1.0, 0.0),  # 11 front of the B pillar
+            (1.60, 2.275, 1.38, 1.0, 0.0),  # 12 the high roof reaches full height
+            (0.92, 1.95, 1.37, 1.0, 0.0),  # 13 top of the windscreen
+            (0.42, 1.36, 1.30, 1.0, 0.0),  # 14 bottom of the windscreen
+            (0.36, 1.33, 1.27, 1.0, 0.0),
+            (0.09, 1.02, 0.96, 0.975, 0.0),  # 16 top of the headlamps
+            (0.035, 0.94, 0.86, 0.95, 0.03),
+            (0.0, 0.80, 0.70, 0.90, 0.16),  # 18 nose face: upright, with a deep black bumper
         ],
         "side_glass": (5, 7, 9, 11, 12, 13), "pillars": (6, 8, 10), "screens": (2, 13),
-        "doors": [(0.50, 1.55, "both"), (1.96, 3.10, "left")], "belt": 1.12, "glass_top": 1.87, "dzf": 0.22, "dzr": 0.25,
-        "mirror": (0.62, 1.36),
+        "doors": [(0.50, 1.55, "both"), (1.96, 3.10, "left")], "belt": 1.36, "glass_top": 1.93,
+        "dzf": 0.26, "dzr": 0.25, "dzp": 0.04, "bumper_top": 0.74, "taxi_livery": True,
+        "mirror": (0.75, 1.50), "mirror_black": True,
         "rows": [("pair", 1.30), ("bench", 2.25), ("bench", 3.05), ("bench", 3.85), ("bench", 4.70)],
-        "seat_x": 0.5, "cushion": 0.9, "console": False,
-        "dash": (0.72, 1.04, (1.6, 0.4, 0.28)), "steering": (0.5, 0.98, 1.25, -50),
+        "seat_x": 0.5, "cushion": 1.0, "console": False,
+        "dash": (0.72, 1.20, (1.6, 0.4, 0.28)), "steering": (0.5, 0.98, 1.42, -50),
     },
 }
 
@@ -434,6 +435,7 @@ def cut_arches(body, axles_y, x_centre, radius, black, depth=0.52):
 def lay_lamps(p, m, hw, design, fog_z=None, high_brake_z=None, rear=True):
     """Lamps and plates in their legal places: indicators outermost, brake and tail at the back."""
     f, r = design.get("dzf", 0.0), design.get("dzr", 0.0)
+    plate_f = design.get("dzp", f)
     housing = m["housing"]
     p.add("LampHousing", housing, "front", hw * 0.4, hw * 0.93, 0.53 + f, 0.72 + f, round_r=0.035, lift=0.003,
           mirror=True)
@@ -446,9 +448,9 @@ def lay_lamps(p, m, hw, design, fog_z=None, high_brake_z=None, rear=True):
           mirror=True)
     p.add("Trim", m["black"], "front", -hw * 0.40, hw * 0.40, 0.60 + f, 0.69 + f, round_r=0.02)
     if fog_z is not None:
-        p.add("LampReverse", m["LampReverse"], "front", hw * 0.6, hw * 0.74, fog_z, fog_z + 0.06, round_r=0.02,
-              mirror=True)
-    p.add("Plates", m["plate"], "front", -0.26, 0.26, 0.42 + f, 0.53 + f, uv=True, lift=0.008)
+        p.add("LampDaytime", m["LampDaytime"], "front", hw * 0.6, hw * 0.74, fog_z, fog_z + 0.06, round_r=0.02,
+              mirror=True, lift=0.008)
+    p.add("Plates", m["plate"], "front", -0.26, 0.26, 0.42 + plate_f, 0.53 + plate_f, uv=True, lift=0.008)
     if not rear:
         return
     p.add("LampHousing", housing, "rear", hw * 0.4, hw * 0.96, 0.822 + r, 1.018 + r, round_r=0.03, lift=0.003,
@@ -464,6 +466,26 @@ def lay_lamps(p, m, hw, design, fog_z=None, high_brake_z=None, rear=True):
         p.add("LampBrake", m["LampBrake"], "rear", -0.17, 0.17, high_brake_z, high_brake_z + 0.025, cell=0.0125)
     p.add("Plates", m["plate"], "rear", -0.26, 0.26, 0.60 + r, 0.71 + r, uv=True, lift=0.008)
     p.add("LampPlate", m["LampPlate"], "rear", -0.2, 0.2, 0.72 + r, 0.735 + r, cell=0.0075, lift=0.01)
+
+
+def lay_ribbon(p, name, mat, face, nose_y, path, width, lift):
+    """A strip of constant width laid on a side of the body along a path of (metres from the nose, height)."""
+    sign = 1 if face == "right" else -1
+    bm, _ = p.parts.setdefault(name, (bmesh.new(), [mat]))
+    bm.loops.layers.uv.verify()
+    pairs = []
+    for i, (d, z) in enumerate(path):
+        before, after = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+        along = Vector((after[0] - before[0], after[1] - before[1])).normalized()
+        pair = []
+        for offset in (width / 2, -width / 2):
+            hit, _, _, _ = p.tree.ray_cast(Vector((sign * 5, nose_y - (d - along.y * offset), z + along.x * offset)),
+                                           Vector((-sign, 0, 0)))
+            pair.append(None if hit is None else bm.verts.new(hit + Vector((sign * lift, 0, 0))))
+        pairs.append(pair)
+    for one, two in zip(pairs, pairs[1:]):
+        if None not in one and None not in two:
+            bm.faces.new((one[0], two[0], two[1], one[1]))
 
 
 def lay_door(p, handles, m, face, nose_y, front, back, sill, belt, arches):
@@ -489,21 +511,7 @@ def lay_door(p, handles, m, face, nose_y, front, back, sill, belt, arches):
         path.append((d, bottom(d)))
     for k in range(13):
         path.append((back, z_back + (belt - z_back) * k / 12))
-    bm, _ = p.parts.setdefault("Trim", (bmesh.new(), [m["black"]]))
-    bm.loops.layers.uv.verify()
-    pairs = []
-    for i, (d, z) in enumerate(path):
-        before, after = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
-        along = Vector((after[0] - before[0], after[1] - before[1])).normalized()
-        pair = []
-        for offset in (line / 2, -line / 2):
-            hit, _, _, _ = p.tree.ray_cast(Vector((sign * 5, nose_y - (d - along.y * offset), z + along.x * offset)),
-                                           Vector((-sign, 0, 0)))
-            pair.append(None if hit is None else bm.verts.new(hit + Vector((sign * 0.003, 0, 0))))
-        pairs.append(pair)
-    for one, two in zip(pairs, pairs[1:]):
-        if None not in one and None not in two:
-            bm.faces.new((one[0], two[0], two[1], one[1]))
+    lay_ribbon(p, "Trim", m["black"], face, nose_y, path, line, 0.003)
     # handle near the back edge of the door, just under the glass
     z = belt - 0.12
     y0, y1 = nose_y - back + 0.06, nose_y - back + 0.21
@@ -516,7 +524,7 @@ def lay_door(p, handles, m, face, nose_y, front, back, sill, belt, arches):
         block(handles, (hit.x + sign * 0.004, y1 - 0.012, z + 0.006), (0.014, 0.02, 0.02))
 
 
-def make_mirrors(m, hw, nose_y, d, z, scale=1.0):
+def make_mirrors(m, hw, nose_y, d, z, scale=1.0, black=False):
     """Door mirrors: a body-colour shell on a short black arm, with mirror glass on the face the driver
     looks at (the back)."""
     shell, glass, arms = bmesh.new(), bmesh.new(), bmesh.new()
@@ -533,7 +541,7 @@ def make_mirrors(m, hw, nose_y, d, z, scale=1.0):
                            z + v.co.y * 0.052 * scale))
         block(arms, (sign * (hw + 0.01), cy + 0.01, z - 0.035 * scale), (0.12 * scale, 0.05 * scale, 0.03 * scale))
     bmesh.ops.recalc_face_normals(shell, faces=shell.faces[:])
-    link("Mirrors", shell, [m["paint"]], smooth_angle=60)
+    link("Mirrors", shell, [m["black"] if black else m["paint"]], smooth_angle=60)
     link("MirrorGlass", glass, [m["mirror"]])
     link("MirrorArms", arms, [m["black"]])
 
@@ -633,6 +641,26 @@ def build_car(name, levels, out_name):
         learner = material("LearnerPlate", (1, 1, 1), rough=0.5, image=learner_image())
         p.add("LearnerPlate", learner, "rear", -hw * 0.6, -hw * 0.6 + 0.18, 1.15, 1.33, uv=True, lift=0.008)
         p.add("Trim", m["black"], "rear", 0.02, 0.36, 1.125, 1.14, cell=0.02, lift=0.01)
+    if "bumper_top" in design:  # deep black front bumper that wraps round the corners
+        low, high = floor + nose_lift, design["bumper_top"]
+        p.add("Trim", m["black"], "front", -hw, hw, low, high, cell=0.06, lift=0.002)
+        for face in ("right", "left"):
+            p.add("Trim", m["black"], face, nose_y - 0.5, nose_y, low, high, cell=0.05, lift=0.002)
+    if design.get("taxi_livery"):  # the South African minibus-taxi look: yellow band and flag-colour waves
+        yellow = material("LiveryYellow", (0.95, 0.7, 0.03), rough=0.5)
+        colours = (("LiveryRed", (0.75, 0.04, 0.06)), ("LiveryBlue", (0.0, 0.07, 0.42)),
+                   ("LiveryGreen", (0.0, 0.4, 0.2)), ("LiveryGold", (0.95, 0.7, 0.03)))
+        waves = [(colour, material(colour, rgb, rough=0.5)) for colour, rgb in colours]
+        for face in ("right", "left"):
+            band = [(d, design["belt"] - 0.075) for d in np.arange(0.55, length - 0.15, 0.05)]
+            lay_ribbon(p, "LiveryYellow", yellow, face, nose_y, band, 0.06, 0.004)
+            for k, (colour, mat) in enumerate(waves):
+                path = []
+                for d in np.arange(1.2, 3.42, 0.03):
+                    along = (d - 1.2) / 2.2
+                    swell = math.sin(math.pi * along) ** 0.7  # the waves meet at both ends
+                    path.append((d, 1.0 + 0.075 * swell * math.sin(math.tau * along * 1.4 + k * 1.3)))
+                lay_ribbon(p, colour, mat, face, nose_y, path, 0.035, 0.005 + 0.001 * k)
     handles = bmesh.new()
     arches = [(front_d, radius + 0.11, radius - 0.01), (front_d + wheelbase, radius + 0.11, radius - 0.01)]
     for front, back, sides in design["doors"]:
@@ -645,7 +673,7 @@ def build_car(name, levels, out_name):
     p.finish()
     bmesh.ops.bevel(handles, geom=handles.edges[:], offset=0.004, segments=1, affect="EDGES")
     link("DoorHandles", handles, [m["paint"]], smooth_angle=50)
-    make_mirrors(m, hw, nose_y, *design["mirror"])
+    make_mirrors(m, hw, nose_y, *design["mirror"], black=design.get("mirror_black", False))
 
     # --- cabin: an inner skin so nobody sees through the bodywork, then seats, dash and steering wheel ---
     inner = bmesh.new()

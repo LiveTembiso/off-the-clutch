@@ -20,6 +20,22 @@ reference for the look, not for the measurements.
 Published overhangs: HiAce front 1185; NPR 400 front 1110, rear 1710; Lion's City front 2775, rear 3405.
 Tyres: Polo Vivo 185/60 R15 (radius 0.302 m); Corolla Quest 195/65 R15 (0.317 m); HiAce 195 R15C (0.35 m).
 
+## Why these vehicles
+
+Each game vehicle is based on a vehicle people see every day on South African roads. Only the dimensions
+and proportions carry over; no maker's badge, name or logo is used.
+
+- City hatch: VW Polo Vivo, South Africa's best-selling passenger car through 2026 (Naamsa monthly figures).
+- Minibus taxi: Toyota HiAce Ses'fikile 16-seater, the standard minibus taxi. The model follows Toyota's own
+  photographs of it (upright nose with a deep black bumper, high roof, 550 mm side windows) and carries the
+  taxi look: a yellow band under the windows and waves in the flag's colours on the sides.
+- Light truck: Isuzu NPR 400. Isuzu has led the medium and heavy cab-over truck market for 13 years and the
+  NPR 400 is one of its top-selling models. A new N-Series generation was launched in November 2026; the
+  figures here are for the outgoing truck, which is what is on the road.
+- Sedan (Toyota Corolla Quest), city bus (MAN Lion's City 12) and motorcycle (Honda Ace 125): chosen as
+  common examples, but their popularity has not been checked against sales figures yet. Cape Town's own
+  bus fleets (Golden Arrow, MyCiTi) should be checked before the bus is finalised.
+
 ## Estimated, not published
 
 Spec sheets do not give these. They are estimates from the usual layout of that class of vehicle and must
